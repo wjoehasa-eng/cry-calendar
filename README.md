@@ -98,10 +98,11 @@ work/cry-calendar/
 
 ## 지금 상태 (2026-12-05)
 
-- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`)
-- E2E 271개 전부 통과. 실제 AI 누끼(엔진 `isnet_quint8`)도 헤드리스 브라우저에서 동작 확인(약 11초).
-- 남은 일: ① `Code.gs`(v1.1.0)를 시트의 Apps Script 에 붙이고 **새 버전으로 다시 배포** ② 앱 ⚙ 설정에서 시트 주소 재연결
-  (구버전 스크립트로도 저장은 되지만, `cryCount` 열과 움짤은 새 스크립트에서만 시트에 그대로 남습니다.)
+- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`, **v1.1.1**)
+- E2E **307개 전부 통과**(모의 없이 진짜 AI 엔진으로 실제 인물 사진을 누끼내는 검증 포함, 약 11초).
+- 이미 올려 둔 사진은 **하루 화면 → `✂️ 누끼 따기`** 한 번이면 달력 칸만 스티커로 바뀝니다(원본·상세 보기는 그대로).
+- `Code.gs` 는 v1.1.0 그대로입니다 — v1.1.1 은 앱만 바뀌었으니 **Apps Script 재배포는 필요 없습니다.**
+  (구버전 스크립트로도 저장은 되지만, `cryCount` 열과 움짤은 v1.1.0 스크립트에서만 시트에 그대로 남습니다.)
 
 ## 저장 구조
 
