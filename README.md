@@ -1,4 +1,4 @@
-# 😭 울보 달력 (cry-calendar) v1.1.1
+# 😭 울보 달력 (cry-calendar) v1.1.2
 
 아이가 운 날의 **사진·움짤·짧은 동영상**을 달력 한 칸에 꽉 채워 모으는 웹앱(PWA)입니다.
 사진은 기기 안에서 **배경을 지워(누끼) 아이만 남긴 스티커**로 달력에 크게 걸리고,
@@ -8,6 +8,24 @@
 - 앱: `index.html` (모바일·PC 반응형, 홈 화면 설치형 PWA)
 - 백엔드: `Code.gs` (구글 시트 + 드라이브), 데이터 시트: 「[비공개] 울보 달력」
 - 부모님(할아버지·할머니)께는 **열람 전용 링크(`#v=`)** — 추가·수정·삭제 버튼이 보이지 않습니다.
+
+## v1.1.2 에서 달라진 점 (2026-12-05)
+
+"달력 칸이 더 커지게는 안돼?" 요청으로 **달력 칸을 모바일·PC 모두에서 훨씬 큼직하게** 키웠습니다. 기능은 v1.1.1과 같습니다.
+
+| 항목 | v1.1.1 | v1.1.2 |
+| --- | --- | --- |
+| 모바일 달력 좌우 여백 | 한쪽 17px | **한쪽 9px** (`.wrap` 5px + 달력 카드 4px) |
+| 모바일 칸 간격(가로·세로) | 3px | **2px** |
+| 모바일 칸 비율(가로:세로) | 3:4 → 49×65px | **2:3 → 51×77px** (세로 +18%) |
+| PC 칸 비율·폭 | 4:5, 최대 1040px | **3:4, 최대 1200px → 161×214px** |
+| PC 칸 간격 | 7px | **4px** |
+| 칸 안 숫자·배지 | 10px / 17px | **11px / 19px** (PC 13px / 22px) |
+
+- 휴대폰(390px)에서 5주짜리 달은 물론 **6주짜리 달(2027년 1월)** 도 첫 화면 안에 다 들어오고, 가로 스크롤이 생기지 않습니다.
+- 화면이 달력 최대 폭(1200px)보다 넓을 때만 ＋ 기록 버튼을 카드 오른쪽 끝에 맞춥니다(그보다 좁은 PC에서는 화면 오른쪽 아래 고정).
+
+`Code.gs` 는 v1.1.0 그대로입니다 — **다시 배포하지 않아도 됩니다.**
 
 ## v1.1.1 에서 달라진 점 (2026-12-05)
 
@@ -80,7 +98,7 @@ work/cry-calendar/
 ├── Code.gs               구글 시트 + 드라이브 백엔드 (v1.1.0)
 ├── manifest.webmanifest  PWA 매니페스트
 ├── cut-worker.js         AI 누끼 전용 워커(화면이 멈추지 않게)
-├── sw.js                 서비스 워커(앱 껍데기 캐시, v1.1.1)
+├── sw.js                 서비스 워커(앱 껍데기 캐시, v1.1.2)
 ├── icon-192.png / icon-512.png / icon-maskable-512.png / apple-touch-icon.png
 ├── icon-source.png       아이콘 원본(1024px)
 ├── README.md
@@ -94,14 +112,14 @@ work/cry-calendar/
 ```
 
 검증 실행: `python3 work/cry-calendar/test/e2e.py` → `verification/2026-12-05-cry-calendar/result.json`
-모바일 달력 화면: `verification/2026-12-05-cry-calendar/v11-mobile-calendar.png`
+모바일 달력 화면: `verification/2026-12-05-cry-calendar/v112-mobile-calendar.png` (6주짜리 달: `v112-mobile-calendar-6weeks.png`)
 
 ## 지금 상태 (2026-12-05)
 
-- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`, **v1.1.1**)
-- E2E **307개 전부 통과**(모의 없이 진짜 AI 엔진으로 실제 인물 사진을 누끼내는 검증 포함, 약 11초).
+- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`, **v1.1.2**)
+- E2E **320개 전부 통과**(모의 없이 진짜 AI 엔진으로 실제 인물 사진을 누끼내는 검증, 달력 칸 비율·여백·6주짜리 달 레이아웃 검증 포함).
 - 이미 올려 둔 사진은 **하루 화면 → `✂️ 누끼 따기`** 한 번이면 달력 칸만 스티커로 바뀝니다(원본·상세 보기는 그대로).
-- `Code.gs` 는 v1.1.0 그대로입니다 — v1.1.1 은 앱만 바뀌었으니 **Apps Script 재배포는 필요 없습니다.**
+- `Code.gs` 는 v1.1.0 그대로입니다 — v1.1.2 는 앱(화면)만 바뀌었으니 **Apps Script 재배포는 필요 없습니다.**
   (구버전 스크립트로도 저장은 되지만, `cryCount` 열과 움짤은 v1.1.0 스크립트에서만 시트에 그대로 남습니다.)
 
 ## 저장 구조

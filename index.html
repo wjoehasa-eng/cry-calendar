@@ -29,7 +29,7 @@
   }
   button{font-family:inherit; font-size:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0}
   input{font-family:inherit; font-size:inherit; color:inherit}
-  .wrap{max-width:1040px; margin:0 auto; padding:0 6px}
+  .wrap{max-width:1200px; margin:0 auto; padding:0 5px}
   .hidden{display:none !important}
 
   /* ── 상단 ── */
@@ -62,6 +62,10 @@
 
   /* ── 달력 카드 ── */
   .card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:10px 8px}
+  /* 달력 카드는 좌우 여백을 최소로 — 7열 칸이 화면 끝까지 넓게 */
+  .card.cal{padding:10px 4px 9px}
+  .card.cal .monthhead{padding:0 4px}
+  .card.cal .monthfoot{padding:0 4px}
   .monthhead{display:flex; align-items:center; gap:6px; margin-bottom:10px}
   .navbtn{
     width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
@@ -71,14 +75,14 @@
   .mtitle{flex:1 1 auto; text-align:center; min-width:0}
   .mtitle b{display:block; font-size:18px; font-weight:800; letter-spacing:-.02em}
   .mtitle span{display:block; font-size:12px; color:var(--sub); margin-top:1px}
-  .weekdays{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin:2px 0 4px}
+  .weekdays{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin:4px 0 5px}
   .weekdays span{text-align:center; font-size:11px; font-weight:700; color:var(--sub2); padding:2px 0}
   .weekdays span:first-child{color:#e8697a}
   .weekdays span:last-child{color:#5b8def}
-  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px}
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px}
   /* 달력 칸 — 배경을 지운 아이(누끼 스티커)가 칸을 거의 꽉 채웁니다. */
   .cell{
-    position:relative; aspect-ratio:3/4; border-radius:10px; overflow:hidden; padding:0;
+    position:relative; aspect-ratio:2/3; border-radius:10px; overflow:hidden; padding:0;
     background:#fffdf7; border:1px solid #f3eee3; display:block; width:100%;
     transition:transform .08s ease;
   }
@@ -90,7 +94,7 @@
   .cell .dnum{
     position:absolute; top:2px; left:4px; z-index:2;
     display:inline-flex; align-items:center; justify-content:center;
-    font-size:10px; font-weight:800; line-height:1; color:#5b6470;
+    font-size:11px; font-weight:800; line-height:1; color:#5b6470;
     text-shadow:0 0 3px #fffdf7, 0 0 3px #fffdf7, 0 1px 0 #fffdf7;
   }
   .cell.raw .dnum,.cell.motion .dnum{
@@ -100,22 +104,22 @@
   }
   .cell.empty .dnum{color:#b0b8c4; text-shadow:none; font-weight:700}
   .cell .cutmark{
-    position:absolute; right:3px; top:3px; width:15px; height:15px; border-radius:999px;
-    display:inline-flex; align-items:center; justify-content:center; font-size:8.5px;
+    position:absolute; right:3px; top:3px; width:16px; height:16px; border-radius:999px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:9px;
     background:rgba(255,255,255,.92); box-shadow:0 1px 3px rgba(17,24,39,.14); z-index:2;
   }
   .cell .cry{
-    position:absolute; right:3px; bottom:3px; min-width:17px; height:17px; padding:0 5px;
+    position:absolute; right:3px; bottom:3px; min-width:19px; height:19px; padding:0 5px;
     display:inline-flex; align-items:center; justify-content:center; border-radius:999px;
-    background:rgba(255,255,255,.92); color:#c2410c; font-size:9.5px; font-weight:800;
+    background:rgba(255,255,255,.92); color:#c2410c; font-size:10.5px; font-weight:800;
     letter-spacing:-.02em; box-shadow:0 1px 3px rgba(17,24,39,.14);
   }
   .cell .play{
-    position:absolute; left:3px; bottom:3px; width:16px; height:16px; border-radius:50%;
+    position:absolute; left:3px; bottom:3px; width:18px; height:18px; border-radius:50%;
     background:rgba(25,31,40,.55); color:#fff; display:grid; place-items:center;
-    font-size:7px; backdrop-filter:blur(4px); padding-left:1px;
+    font-size:8px; backdrop-filter:blur(4px); padding-left:1px;
   }
-  .cell .crymark{position:absolute; inset:0; display:grid; place-items:center; font-size:19px; opacity:.45}
+  .cell .crymark{position:absolute; inset:0; display:grid; place-items:center; font-size:23px; opacity:.45}
   .cell.today{box-shadow:0 0 0 2px var(--blue) inset; border-color:transparent}
   .cell.today .dnum{color:var(--blue-dark); text-shadow:0 0 3px #fff,0 0 3px #fff}
   .cell.sel{outline:2px solid var(--blue); outline-offset:1px}
@@ -360,21 +364,25 @@
 
   @media(min-width:720px){
     body{font-size:15.5px}
-    .wrap{padding:0 22px}
+    .wrap{padding:0 14px}
     header.top{padding-top:22px}
     .brand h1{font-size:22px}
     .brand p{font-size:12.5px}
     .card{padding:20px}
-    .grid,.weekdays{gap:7px}
-    .cell{aspect-ratio:4/5; border-radius:14px}
-    .cell .dnum{font-size:11.5px; top:5px; left:6px}
-    .cell .cry{font-size:10.5px; height:19px; min-width:19px; right:5px; bottom:5px}
-    .cell .play{width:20px; height:20px; left:5px; bottom:5px; font-size:8px}
+    .card.cal{padding:16px 12px 14px}
+    .grid,.weekdays{gap:4px}
+    .cell{aspect-ratio:3/4; border-radius:13px}
+    .cell .dnum{font-size:13px; top:5px; left:6px}
+    .cell .cry{font-size:12px; height:22px; min-width:22px; right:5px; bottom:5px}
+    .cell .play{width:23px; height:23px; left:5px; bottom:5px; font-size:9px}
+    .cell .cutmark{width:19px; height:19px; font-size:10px; right:5px; top:5px}
+    .cell .crymark{font-size:30px}
     .mtitle b{font-size:20px}
-    .fab{right:calc(50% - 520px + 18px)}
+    .fab{right:18px}
   }
-  @media(min-width:1100px){
-    .fab{right:calc(50% - 520px + 18px)}
+  /* 화면이 달력 최대 폭보다 넓을 때만 ＋ 버튼을 카드 오른쪽 끝에 맞춥니다. */
+  @media(min-width:1240px){
+    .fab{right:calc(50% - 580px)}
   }
 </style>
 </head>
@@ -396,7 +404,7 @@
   </header>
 
   <main>
-    <section class="card">
+    <section class="card cal">
       <div class="monthhead">
         <button id="prevMonth" class="navbtn" aria-label="이전 달">‹</button>
         <div class="mtitle">
@@ -631,7 +639,7 @@
       <h4>기록</h4>
       <div class="kv"><span>이 기기에 저장된 기록</span><b id="sCount">0건</b></div>
       <div class="kv"><span>마지막 동기화</span><b id="sSynced">—</b></div>
-      <div class="kv"><span>앱 버전</span><b id="sVersion">1.1.1</b></div>
+      <div class="kv"><span>앱 버전</span><b id="sVersion">1.1.2</b></div>
     </div>
     <div class="section">
       <p style="margin:0">사진·영상은 내 구글 드라이브의 「[비공개] 울보 달력 미디어」 폴더에만 저장됩니다. 앱은 광고·분석 도구를 쓰지 않고, 기록을 다른 곳으로 보내지 않습니다.</p>
@@ -674,7 +682,7 @@
    · 기기에 먼저 저장하고, 시트가 연결되면 업로드·병합합니다.
    · 개인정보(이름·생년월일·연락처)는 코드에 넣지 않습니다.
    ──────────────────────────────────────────────────────────────── */
-const APP = { version: '1.1.1', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media', cutKey: 'cry-calendar.cutout' };
+const APP = { version: '1.1.2', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media', cutKey: 'cry-calendar.cutout' };
 const REASONS = ['배고픔', '졸림', '떼쓰기', '형아', '아파서', '기타'];
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024;   // Apps Script 업로드 한도 고려
 const PHOTO_MAX = 1280, THUMB_MAX = 480, VIDEO_THUMB_MAX = 900, STICKER_MAX = 760;
