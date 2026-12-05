@@ -99,6 +99,11 @@
     box-shadow:0 1px 2px rgba(17,24,39,.12);
   }
   .cell.empty .dnum{color:#b0b8c4; text-shadow:none; font-weight:700}
+  .cell .cutmark{
+    position:absolute; right:3px; top:3px; width:15px; height:15px; border-radius:999px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:8.5px;
+    background:rgba(255,255,255,.92); box-shadow:0 1px 3px rgba(17,24,39,.14); z-index:2;
+  }
   .cell .cry{
     position:absolute; right:3px; bottom:3px; min-width:17px; height:17px; padding:0 5px;
     display:inline-flex; align-items:center; justify-content:center; border-radius:999px;
@@ -273,6 +278,18 @@
   .cutprog{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--sub)}
   .cutprog .bar{flex:1 1 auto; height:6px; border-radius:999px; background:#e9edf2; overflow:hidden}
   .cutprog .bar i{display:block; height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .2s ease}
+  .cutprog[data-long] .bar i{background:var(--star)}
+
+  /* 하루 창 — 대표사진 누끼 안내 */
+  .recut{display:flex; gap:10px; align-items:center; background:#fff8ec; border:1px solid #ffe4bd; border-radius:14px; padding:11px 12px; margin:2px 0 10px}
+  .recut .txt{flex:1 1 auto; min-width:0}
+  .recut .txt b{display:block; font-size:13px; font-weight:800; color:#8a5200}
+  .recut .txt span{display:block; font-size:11.5px; color:#a0713a; margin-top:2px; line-height:1.45}
+  .minibtn.cut{color:#0b6b3a; background:#e9f8ef}
+  .lbbody .lbcut{display:flex; justify-content:center; margin-top:10px}
+  .lbbody .lbcut button{height:36px; padding:0 15px; border-radius:10px; background:rgba(255,255,255,.16); color:#fff; font-size:12.5px; font-weight:700}
+  .lbbody .lbcut button[disabled]{opacity:.5}
+  .linkprev{word-break:break-all; font-size:10.5px; color:var(--sub2); background:#f7f9fc; border-radius:8px; padding:7px 9px; margin-top:8px; line-height:1.45}
 
   /* 동영상 → 움짤 구간 고르기 */
   .clipvideo{width:100%; max-height:34dvh; border-radius:14px; background:#0d1218; display:block; object-fit:contain}
@@ -372,6 +389,7 @@
       </div>
       <div class="grow"></div>
       <span id="viewBadge" class="viewbadge hidden">👀 가족 열람용</span>
+      <button id="btnLinks" class="iconbtn edit-only" aria-label="링크 복사" title="링크 복사">🔗</button>
       <button id="btnSettings" class="iconbtn edit-only" aria-label="설정" title="설정">⚙</button>
     </div>
     <div id="syncBar" class="syncbar hidden"><i class="dot"></i><span id="syncText"></span></div>
@@ -437,6 +455,14 @@
     <button class="closebtn" data-close="daySheet" aria-label="닫기">✕</button>
   </div>
   <div class="sheetbody">
+    <div id="recutBar" class="recut hidden">
+      <div class="txt">
+        <b>대표사진 배경이 그대로예요</b>
+        <span>한 번 누르면 아이만 남겨서 달력 칸에 크게 걸어요.</span>
+      </div>
+      <button id="btnRecutPrimary" class="btn primary sm">✂️ 누끼 따기</button>
+    </div>
+    <div id="recutProg" class="cutprog hidden"><span id="recutProgTxt">AI 누끼 준비 중…</span><span class="bar"><i id="recutBarFill"></i></span></div>
     <div id="dayCryRow" class="cryrow edit-only">
       <div class="lab"><b>이 날 울음 횟수</b><span>사진 장수와 별개로 적어 주세요</span></div>
       <div class="stepper">
@@ -534,6 +560,29 @@
   <div class="sheetfoot"><button id="clipSave" class="btn primary block">움짤 만들기</button></div>
 </section>
 
+<!-- 링크 복사 -->
+<section id="linkSheet" class="sheet" aria-label="링크 복사">
+  <div class="handle"></div>
+  <div class="sheethead">
+    <div class="t"><b>링크 복사</b><span>필요할 때 바로 꺼내 쓰세요</span></div>
+    <button class="closebtn" data-close="linkSheet" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheetbody">
+    <div class="section">
+      <h4>가족 열람 링크</h4>
+      <p>할아버지·할머니께 보내는 링크예요. 보기만 되고 추가·수정·삭제 버튼은 보이지 않아요.</p>
+      <button id="copyViewLink" class="btn primary block">가족 열람 링크 복사</button>
+      <div id="linkViewText" class="linkprev hidden"></div>
+    </div>
+    <div class="section">
+      <h4>내 동기화 링크</h4>
+      <p>내 폰·PC에서 이어 쓸 때 쓰는 링크예요. 이 링크는 <b>다른 사람에게 보내지 마세요</b>.</p>
+      <button id="copySyncLink" class="btn block">내 동기화 링크 복사</button>
+      <div id="linkSyncText" class="linkprev hidden"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 설정 -->
 <section id="setSheet" class="sheet" aria-label="설정">
   <div class="handle"></div>
@@ -566,6 +615,7 @@
       <h4>할아버지·할머니께 보여주기</h4>
       <p>열람 전용 링크예요. 이 링크로 들어가면 추가·수정·삭제 버튼이 보이지 않고, 달력과 사진·동영상만 보입니다.</p>
       <button id="btnCopyView" class="btn block">가족 열람용 링크 복사</button>
+      <button id="btnCopySync" class="btn block" style="margin-top:8px">내 동기화 링크 복사</button>
       <p id="viewLinkText" class="note"></p>
     </div>
     <div class="section">
@@ -581,7 +631,7 @@
       <h4>기록</h4>
       <div class="kv"><span>이 기기에 저장된 기록</span><b id="sCount">0건</b></div>
       <div class="kv"><span>마지막 동기화</span><b id="sSynced">—</b></div>
-      <div class="kv"><span>앱 버전</span><b>1.1.0</b></div>
+      <div class="kv"><span>앱 버전</span><b id="sVersion">1.1.1</b></div>
     </div>
     <div class="section">
       <p style="margin:0">사진·영상은 내 구글 드라이브의 「[비공개] 울보 달력 미디어」 폴더에만 저장됩니다. 앱은 광고·분석 도구를 쓰지 않고, 기록을 다른 곳으로 보내지 않습니다.</p>
@@ -610,6 +660,7 @@
   <div id="lbMedia" class="lbmedia"></div>
   <div class="lbbody">
     <div id="lbMemo"></div>
+    <div id="lbCut" class="lbcut edit-only hidden"><button id="btnLbCut">✂️ 이 사진 누끼 따서 달력에 적용</button></div>
     <div class="lbnav"><button id="lbPrev">‹ 이전</button><button id="lbNext">다음 ›</button></div>
   </div>
 </div>
@@ -623,7 +674,7 @@
    · 기기에 먼저 저장하고, 시트가 연결되면 업로드·병합합니다.
    · 개인정보(이름·생년월일·연락처)는 코드에 넣지 않습니다.
    ──────────────────────────────────────────────────────────────── */
-const APP = { version: '1.1.0', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media', cutKey: 'cry-calendar.cutout' };
+const APP = { version: '1.1.1', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media', cutKey: 'cry-calendar.cutout' };
 const REASONS = ['배고픔', '졸림', '떼쓰기', '형아', '아파서', '기타'];
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024;   // Apps Script 업로드 한도 고려
 const PHOTO_MAX = 1280, THUMB_MAX = 480, VIDEO_THUMB_MAX = 900, STICKER_MAX = 760;
@@ -843,6 +894,29 @@ function videoWatchUrl(rec) {
   if (rec.fileId) return 'https://drive.google.com/file/d/' + rec.fileId + '/preview';
   return '';
 }
+/* 그림의 모서리가 투명하면 누낀 스티커로 봅니다(다른 기기에서 받은 사진 판별용).
+   캔버스가 오염되는 주소(다른 출처 드라이브 썸네일)면 알 수 없으므로 false. */
+const stickerGuess = new WeakMap();
+function looksLikeSticker(img) {
+  if (!img || !img.naturalWidth) return false;
+  if (stickerGuess.has(img)) return stickerGuess.get(img);
+  let v = false;
+  try {
+    const c = document.createElement('canvas');
+    c.width = Math.min(48, img.naturalWidth); c.height = Math.min(48, img.naturalHeight);
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let tr = 0;
+    [[0, 0], [c.width - 1, 0], [0, c.height - 1], [c.width - 1, c.height - 1]].forEach(pt => {
+      if (d[(pt[1] * c.width + pt[0]) * 4 + 3] < 24) tr++;
+    });
+    v = tr >= 3;
+  } catch (e) { v = false; }
+  stickerGuess.set(img, v);
+  return v;
+}
+
 /* 드라이브 썸네일이 안 열리면(비공개 파일 등) 시트 백엔드가 읽어 준 이미지로 바꿔 끼웁니다. */
 function bindImgFallbacks(root) {
   $$('img[data-rec]', root || document).forEach(img => {
@@ -910,7 +984,11 @@ function renderCalendar() {
     const cls = ['cell'];
     if (!pr && !recs.length && !cry) cls.push('empty');
     if (!pr && cry > 0) cls.push('cryonly');
-    if (pr && !isStickerRecord(pr)) cls.push(isMotion(pr) ? 'motion' : 'raw');
+    if (pr && !isStickerRecord(pr)) {
+      if (isMotion(pr)) cls.push('motion');
+      else if (pr.cut === 'raw' || mediaOf(pr)) cls.push('raw');
+      /* 다른 기기에서 받은 사진은 누낀 스티커일 수 있어 잘리지 않게 contain 으로 둡니다. */
+    }
     if (date === today) cls.push('today');
     const btn = document.createElement('button');
     btn.className = cls.join(' ');
@@ -925,9 +1003,18 @@ function renderCalendar() {
     if (pr && src) html += '<img src="' + esc(src) + '" alt="" data-rec="' + esc(pr.id) + '" loading="lazy" decoding="async">';
     else if (!pr && cry > 0) html += '<span class="crymark">😭</span>';
     html += '<i class="dnum">' + d + '</i>';
+    if (State.view === 'edit' && pr && pr.mediaType === 'photo' && !isStickerRecord(pr)) {
+      html += '<span class="cutmark" title="누끼를 아직 안 땄어요">✂️</span>';
+    }
     if (cry >= 2) html += '<span class="cry">' + cry + '번</span>';
     if (pr && isMotion(pr)) html += '<span class="play">▶</span>';
     btn.innerHTML = html;
+    const cellImg = btn.querySelector('img');
+    if (cellImg && pr && pr.mediaType === 'photo' && !isStickerRecord(pr) && !btn.classList.contains('raw')) {
+      cellImg.addEventListener('load', () => {
+        if (!looksLikeSticker(cellImg)) btn.classList.add('raw');
+      }, { once: true });
+    }
     btn.addEventListener('click', () => openDay(date));
     grid.appendChild(btn);
   }
@@ -1008,6 +1095,7 @@ function openDay(date, focusId) {
   updateDayHead();
   bindImgFallbacks($('#dayList'));
   $('#btnAddHere').onclick = () => openEditor(date);
+  updateRecutBar(date);
   showSheet('daySheet');
   if (focusId) setTimeout(() => openLightbox(focusId), 260);
 }
@@ -1024,6 +1112,7 @@ function renderDayList(date) {
   recs.forEach(rec => {
     const li = document.createElement('li');
     li.className = 'rec';
+    li.dataset.id = rec.id;
     const src = origThumb(rec);
     li.innerHTML =
       '<button class="thumb" data-act="open">' +
@@ -1040,6 +1129,7 @@ function renderDayList(date) {
       '</div>' +
       '<div class="acts edit-only">' +
         '<button class="minibtn' + (rec.isPrimary ? ' on' : '') + '" data-act="primary">' + (rec.isPrimary ? '대표' : '⭐ 대표') + '</button>' +
+        (rec.mediaType === 'photo' && !isStickerRecord(rec) ? '<button class="minibtn cut" data-act="cut" title="배경 지우기">✂️ 누끼</button>' : '') +
         '<button class="minibtn" data-act="edit">수정</button>' +
         '<button class="minibtn danger" data-act="del">삭제</button>' +
       '</div>';
@@ -1047,6 +1137,8 @@ function renderDayList(date) {
     const acts = li.querySelector('.acts');
     if (acts) {
       acts.querySelector('[data-act="primary"]').addEventListener('click', () => setPrimary(rec.id));
+      const cutBtn = acts.querySelector('[data-act="cut"]');
+      if (cutBtn) cutBtn.addEventListener('click', () => recutRecord(rec.id));
       acts.querySelector('[data-act="edit"]').addEventListener('click', () => openEditor(date, rec.id));
       acts.querySelector('[data-act="del"]').addEventListener('click', () => deleteRecord(rec.id));
     }
@@ -1106,13 +1198,15 @@ function setCutUI(mode) {
   State.cutMode = mode === 'raw' ? 'raw' : 'ai';
   $$('#cutSeg button').forEach(b => b.classList.toggle('on', b.dataset.cut === State.cutMode));
 }
-function setCutProgress(on, text, pct) {
-  const box = $('#cutProg');
+function setCutProgress(on, text, pct, scope) {
+  const recut = scope === 'recut';
+  const box = $(recut ? '#recutProg' : '#cutProg');
   if (!box) return;
   box.classList.toggle('hidden', !on);
-  if (text != null) $('#cutProgTxt').textContent = text;
-  if (pct != null) $('#cutBar').style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
+  if (text != null) $(recut ? '#recutProgTxt' : '#cutProgTxt').textContent = text;
+  if (pct != null) $(recut ? '#recutBarFill' : '#cutBar').style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
 }
+function setRecutProgress(on, text, pct) { setCutProgress(on, text, pct, 'recut'); }
 function setGifProgress(on, text, pct) {
   const box = $('#gifProg');
   if (!box) return;
@@ -1221,40 +1315,28 @@ function isVideoFile(f) {
    · 두 경우 모두 투명 여백을 잘라내고 흰 스티커 테두리를 입혀
      달력 칸에 크게 걸 수 있는 PNG 를 만듭니다.
    ───────────────────────────────────────────────────────────────── */
-const CUT_WORKER_SRC = [
-  "let modP = null;",
-  "async function load(srcs){ var err; for (var i = 0; i < srcs.length; i++) { try { return await import(srcs[i]); } catch (e) { err = e; } } throw err || new Error('import'); }",
-  "self.onmessage = async function (ev) {",
-  "  var d = ev.data || {};",
-  "  var post = function (m) { self.postMessage(m); };",
-  "  try {",
-  "    if (!modP) modP = load(d.srcs || []);",
-  "    var mod = await modP;",
-  "    var fn = mod.removeBackground || mod.default;",
-  "    if (typeof fn !== 'function') throw new Error('removeBackground 없음');",
-  "    var out = await fn(d.blob, { model: d.model || 'isnet_quint8', output: { format: 'image/png' }, progress: function (k, cur, tot) { post({ t: 'p', id: d.id, k: k, cur: cur, tot: tot }); } });",
-  "    var buf = await out.arrayBuffer();",
-  "    post({ t: 'ok', id: d.id, buf: buf, type: out.type || 'image/png' }, [buf]);",
-  "  } catch (e) {",
-  "    modP = null;",
-  "    post({ t: 'err', id: d.id, msg: String((e && e.message) || e) });",
-  "  }",
-  "};"
-].join('\n');
+/* AI 누끼는 같은 출처의 모듈 워커(cut-worker.js)에서 먼저 돌리고,
+   워커를 못 쓰는 환경이면 메인 스레드에서 같은 라이브러리를 실행합니다.
+   (blob: 워커 안에서는 CDN 모듈·WASM 경로가 깨져서 조용히 실패하는 기기가 있었습니다.) */
+const CUT_CDN = [
+  'https://esm.sh/@imgly/background-removal@1.7.0',
+  'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'
+];
+const CUT_PUBLIC_PATH = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';
+const CUT_MODEL = 'isnet_quint8';
+const CUT_TIMEOUT = 300000;              // 5분 — 처음 AI 모델(약 40MB) 받는 시간 포함
+const CUT_WORKER_URL = 'cut-worker.js';
 
 const CUT = {
   worker: null,
+  mode: '',                              // '' | worker | main
   seq: 0,
   waiting: new Map(),
-  srcs: [
-    'https://esm.sh/@imgly/background-removal@1.7.0',
-    'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'
-  ],
-  ensure() {
+  modP: null,                            // 메인 스레드용 모듈 로딩 프라미스
+  ensureWorker() {
     if (this.worker) return this.worker;
-    if (typeof Worker === 'undefined') throw new Error('worker 없음');
-    const url = URL.createObjectURL(new Blob([CUT_WORKER_SRC], { type: 'text/javascript' }));
-    const w = new Worker(url, { type: 'module' });
+    if (typeof Worker === 'undefined') throw new Error('이 브라우저는 AI 누끼를 지원하지 않아요');
+    const w = new Worker(CUT_WORKER_URL, { type: 'module' });
     const fail = (msg) => {
       this.waiting.forEach(req => req.reject(new Error(msg || 'worker')));
       this.waiting.clear();
@@ -1266,39 +1348,111 @@ const CUT = {
       if (!req) return;
       if (d.t === 'p') { try { req.onProgress && req.onProgress(d); } catch (err) { } return; }
       this.waiting.delete(d.id);
-      if (d.t === 'ok') req.resolve(new Blob([d.buf], { type: d.type || 'image/png' }));
+      if (d.t === 'ok') req.resolve(d.buf ? new Blob([d.buf], { type: d.type || 'image/png' }) : new Blob([]));
       else req.reject(new Error(d.msg || '누끼 실패'));
     };
-    w.onerror = () => fail('worker error');
+    w.onerror = (ev) => {
+      fail('worker: ' + ((ev && ev.message) || 'error'));
+      try { w.terminate(); } catch (e) { }
+    };
     this.worker = w;
+    this.mode = 'worker';
     return w;
   },
-  async remove(blob, onProgress) {
-    if (typeof __cryTest.remover === 'function') return await __cryTest.remover(blob, onProgress);
-    const w = this.ensure();
+  call(msg, onProgress) {
+    const w = this.ensureWorker();
     const id = 'q' + (++this.seq);
-    return await new Promise((resolve, reject) => {
-      const tm = setTimeout(() => { this.waiting.delete(id); reject(new Error('timeout')); }, 120000);
+    return new Promise((resolve, reject) => {
+      const tm = setTimeout(() => { this.waiting.delete(id); reject(new Error('timeout')); }, CUT_TIMEOUT);
       this.waiting.set(id, {
         onProgress: onProgress,
         resolve: (b) => { clearTimeout(tm); resolve(b); },
         reject: (e) => { clearTimeout(tm); reject(e); }
       });
-      w.postMessage({ id: id, blob: blob, srcs: this.srcs, model: 'isnet_quint8' });
+      try { w.postMessage(Object.assign({ id: id }, msg)); }
+      catch (e) { this.waiting.delete(id); clearTimeout(tm); reject(e); }
     });
+  },
+  async viaWorker(blob, onProgress) {
+    return await this.call({ blob: blob, srcs: CUT_CDN, model: CUT_MODEL, publicPath: CUT_PUBLIC_PATH }, onProgress);
+  },
+  loadModule() {
+    if (!this.modP) {
+      this.modP = (async () => {
+        let err;
+        for (let i = 0; i < CUT_CDN.length; i++) {
+          try {
+            const m = await import(CUT_CDN[i]);
+            if (m && typeof (m.removeBackground || m.default) === 'function') return m;
+            err = new Error('removeBackground 없음');
+          } catch (e) { err = e; }
+        }
+        throw err || new Error('AI 모듈을 받지 못했어요');
+      })();
+    }
+    return this.modP.catch(e => { this.modP = null; throw e; });
+  },
+  async viaMain(blob, onProgress) {
+    const mod = await this.loadModule();
+    const fn = mod.removeBackground || mod.default;
+    const out = await fn(blob, {
+      model: CUT_MODEL, device: 'cpu', publicPath: CUT_PUBLIC_PATH,
+      output: { format: 'image/png' },
+      progress: (k, cur, tot) => { try { onProgress && onProgress({ k: k, cur: cur, tot: tot }); } catch (e) { } }
+    });
+    return out;
+  },
+  async remove(blob, onProgress) {
+    if (typeof __cryTest.remover === 'function') return await __cryTest.remover(blob, onProgress);
+    let err = null;
+    if (this.mode !== 'main') {
+      try { const b = await this.viaWorker(blob, onProgress); this.mode = 'worker'; return b; }
+      catch (e) { err = e; this.reset(); this.mode = 'main'; }
+    }
+    try { return await this.viaMain(blob, onProgress); }
+    catch (e) { this.modP = null; throw (e || err || new Error('AI 누끼를 쓰지 못했어요')); }
+  },
+  /* 사진 고르기 전에 미리 받아 두면 실제 누끼가 빨라집니다(실패해도 조용히 넘어감). */
+  warmup() {
+    if (typeof __cryTest.remover === 'function') return;
+    try {
+      this.call({ preload: true, srcs: CUT_CDN, model: CUT_MODEL, publicPath: CUT_PUBLIC_PATH }, null).catch(() => { });
+    } catch (e) {
+      this.mode = 'main';
+      this.loadModule().catch(() => { });
+    }
   },
   reset() {
     if (this.worker) { try { this.worker.terminate(); } catch (e) { } }
-    this.worker = null; this.waiting.clear();
+    this.worker = null; this.waiting.clear(); this.modP = null; this.mode = '';
   }
 };
 
 function cutProgressText(d) {
   const k = String(d.k || '');
-  const pct = d.tot ? Math.round(100 * d.cur / d.tot) : 0;
-  if (/fetch|download|asset/i.test(k)) return 'AI 모델 받는 중 ' + pct + '%';
+  const pct = d.tot ? Math.min(100, Math.round(100 * d.cur / d.tot)) : 0;
+  if (/fetch/i.test(k)) {
+    if (/onnx/i.test(k)) return 'AI 엔진 받는 중 ' + (70 + Math.round(pct * 0.25)) + '%';
+    return 'AI 모델 받는 중 ' + Math.round(pct * 0.7) + '% · 처음 한 번만 받아요';
+  }
   if (/compute|infer|segment/i.test(k)) return '아이를 찾는 중… ' + pct + '%';
   return 'AI 누끼 처리 중…';
+}
+
+/* 결과 PNG가 실제로 배경을 지웠는지 확인합니다(투명 비율). */
+async function alphaCoverage(src, thresh) {
+  const im = await loadImageEl(src);
+  const sc = Math.min(1, 360 / Math.max(im.width, im.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.width * sc));
+  c.height = Math.max(1, Math.round(im.height * sc));
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(im, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  const t = thresh == null ? 16 : thresh;
+  let tr = 0, tot = 0;
+  for (let i = 3; i < d.length; i += 4) { tot++; if (d[i] < t) tr++; }
+  return { transparentPct: tot ? (100 * tr / tot) : 0, w: c.width, h: c.height };
 }
 
 /* 가장자리 색으로 지우는 간단 누끼 — AI를 못 쓸 때의 대안 */
@@ -1312,17 +1466,31 @@ async function simpleCutout(imgSrc) {
   ctx.drawImage(im, 0, 0, w, h);
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
-  // 테두리 평균색
-  let br = 0, bg = 0, bb = 0, n = 0;
-  const add = (p) => { br += d[p]; bg += d[p + 1]; bb += d[p + 2]; n++; };
-  for (let x = 0; x < w; x += 2) { add((x) * 4); add(((h - 1) * w + x) * 4); }
-  for (let y = 0; y < h; y += 2) { add((y * w) * 4); add((y * w + w - 1) * 4); }
-  if (!n) return '';
-  br /= n; bg /= n; bb /= n;
-  const tol = 46;
+  /* 테두리 색을 최대 4묶음으로 나눕니다.
+     (벽 + 소파처럼 배경색이 둘 이상이어도 지울 수 있게) */
+  const seeds = [];
+  const putSeed = (p) => {
+    const r = d[p], g = d[p + 1], b = d[p + 2];
+    for (const c of seeds) {
+      const dr = r - c.r, dg = g - c.g, db = b - c.b;
+      if ((dr * dr + dg * dg + db * db) <= 34 * 34 * 3) {
+        c.n++; c.r += (r - c.r) / c.n; c.g += (g - c.g) / c.n; c.b += (b - c.b) / c.n;
+        return;
+      }
+    }
+    if (seeds.length < 4) seeds.push({ r: r, g: g, b: b, n: 1 });
+  };
+  for (let x = 0; x < w; x += 2) { putSeed(x * 4); putSeed(((h - 1) * w + x) * 4); }
+  for (let y = 0; y < h; y += 2) { putSeed((y * w) * 4); putSeed((y * w + w - 1) * 4); }
+  if (!seeds.length) return '';
+  const tol = 40;
   const near = (p) => {
-    const dr = d[p] - br, dg = d[p + 1] - bg, db = d[p + 2] - bb;
-    return (dr * dr + dg * dg + db * db) <= tol * tol * 3;
+    const r = d[p], g = d[p + 1], b = d[p + 2];
+    for (const c of seeds) {
+      const dr = r - c.r, dg = g - c.g, db = b - c.b;
+      if ((dr * dr + dg * dg + db * db) <= tol * tol * 3) return true;
+    }
+    return false;
   };
   const seen = new Uint8Array(w * h);
   const stack = [];
@@ -1357,24 +1525,30 @@ async function makeSticker(cutSrc) {
   c0.width = im.width; c0.height = im.height;
   const x0 = c0.getContext('2d', { willReadFrequently: true });
   x0.drawImage(im, 0, 0);
-  const d = x0.getImageData(0, 0, c0.width, c0.height).data;
+  const imgData = x0.getImageData(0, 0, c0.width, c0.height);
+  const d = imgData.data;
+  /* AI 결과에 흔히 남는 아주 옅은 반투명 노이즈(alpha 1~23)는 투명으로 정리하고,
+     확실한 피사체(alpha>=40)만으로 바운딩 박스를 잡습니다.
+     (노이즈까지 세면 박스가 화면 전체로 잡혀 아이가 작게 들어갑니다.) */
+  const NOISE = 24, SOLID = 40;
   let minX = c0.width, minY = c0.height, maxX = -1, maxY = -1;
   for (let y = 0; y < c0.height; y++) {
     const row = y * c0.width * 4;
     for (let x = 0; x < c0.width; x++) {
-      if (d[row + x * 4 + 3] > 12) {
+      const p = row + x * 4, a = d[p + 3];
+      if (a < NOISE) { d[p + 3] = 0; continue; }
+      if (a >= SOLID) {
         if (x < minX) minX = x; if (x > maxX) maxX = x;
         if (y < minY) minY = y; if (y > maxY) maxY = y;
       }
     }
   }
   if (maxX < 0 || maxY < 0) return null;
-  const pad = Math.max(1, Math.round(Math.max(maxX - minX, maxY - minY) * 0.01));
-  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
-  maxX = Math.min(c0.width - 1, maxX + pad); maxY = Math.min(c0.height - 1, maxY + pad);
+  x0.putImageData(imgData, 0, 0);
   const w = maxX - minX + 1, h = maxY - minY + 1;
-  const stroke = Math.max(3, Math.round(Math.max(w, h) * 0.03));
-  const margin = Math.round(stroke * 2.4);
+  const stroke = Math.max(3, Math.round(Math.max(w, h) * 0.028));
+  /* 여백은 흰 테두리를 그릴 만큼만 — 달력 칸에 최대한 꽉 차게 */
+  const margin = stroke + 1;
   const out = document.createElement('canvas');
   out.width = w + margin * 2; out.height = h + margin * 2;
   const ox = out.getContext('2d');
@@ -1423,25 +1597,30 @@ async function makeSticker(cutSrc) {
 
 async function blobToDataUrl(blob) { return await blobDataUrl(blob); }
 
-async function applyCutout(item) {
+async function applyCutout(item, scope) {
   if (!item || item.type !== 'photo') return item;
-  const t0 = performance.now();
   let cutSrc = '';
   let engine = '';
+  let fail = '';
   try {
     const blob = await (await fetch(item.full)).blob();
     const out = await CUT.remove(blob, (d) => {
-      setCutProgress(true, cutProgressText(d), d.tot ? (100 * d.cur / d.tot) * 0.7 : 8);
+      setCutProgress(true, cutProgressText(d), d.tot ? (100 * d.cur / d.tot) * 0.7 : 8, scope);
     });
-    cutSrc = await blobToDataUrl(out);
-    engine = 'ai';
-  } catch (e) { cutSrc = ''; }
+    const dataUrl = await blobToDataUrl(out);
+    const cov = await alphaCoverage(dataUrl).catch(() => null);
+    if (!cov || cov.transparentPct < 3) {
+      fail = 'AI가 배경을 지우지 못했어요';
+    } else { cutSrc = dataUrl; engine = 'ai'; }
+  } catch (e) { cutSrc = ''; fail = String((e && e.message) || 'AI 누끼 실패'); }
   if (!cutSrc) {
     cutSrc = await simpleCutout(item.full).catch(() => '');
     engine = cutSrc ? 'simple' : '';
   }
+  item.cutFail = cutSrc ? '' : (fail || '배경을 가려내지 못했어요');
+  item.cutEngineErr = fail;
   if (!cutSrc) { item.cut = 'raw'; item.engine = ''; return item; }
-  setCutProgress(true, '여백을 잘라 스티커로 만드는 중…', 85);
+  setCutProgress(true, '여백을 잘라 스티커로 만드는 중…', 85, scope);
   const st = await makeSticker(cutSrc).catch(() => null);
   if (!st || !st.sticker) { item.cut = 'raw'; item.engine = ''; return item; }
   item.cut = engine === 'simple' ? 'simple' : 'ai';
@@ -1453,7 +1632,7 @@ async function applyCutout(item) {
   State.lastCutEngine = engine;
   State.lastCutAt = new Date().toISOString();
   stateCutText();
-  setCutProgress(true, engine === 'ai' ? '누끼 완료' : '간단 누끼로 처리했어요', 100);
+  setCutProgress(true, engine === 'ai' ? '누끼 완료' : '간단 누끼로 처리했어요', 100, scope);
   return item;
 }
 
@@ -1487,6 +1666,110 @@ function stateCutText() {
 }
 function markCutPrefUI() {
   $$('#setCut button').forEach(b => b.classList.toggle('on', (b.dataset.cutset === 'on') === (State.cutPref === 'on')));
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   이미 올린 사진에 나중에 누끼 따기
+   · 상세 보기·최근 목록은 원본 사진 그대로 두고, 달력 칸(대표)만 스티커로 바꿉니다.
+   · 원본은 ① 이 기기에 남아 있는 사본 → ② 구글 드라이브 원본 순서로 찾습니다.
+   · 누끼를 따면 가족 열람 링크·다른 기기에서도 보이도록 썸네일을 다시 올립니다.
+   ───────────────────────────────────────────────────────────────── */
+const Recut = { busy: false, lastId: '' };
+
+async function originalFor(rec) {
+  const m = mediaCache.get(rec.id) || await Media.get(rec.id).catch(() => null);
+  if (m && m.full) { try { return await blobDataUrl(m.full); } catch (e) { } }
+  if (State.backend && rec.fileId) {
+    const d = await fetchMediaData(rec.fileId, 'full').catch(() => '');
+    if (d) return d;
+  }
+  if (m && m.thumbOrig) return m.thumbOrig;
+  return '';
+}
+
+async function recutRecord(id) {
+  const rec = State.records.find(r => r.id === id);
+  if (!rec || rec.mediaType !== 'photo' || State.view === 'view') return false;
+  if (Recut.busy) { toast('지금 누끼를 따고 있어요'); return false; }
+  Recut.busy = true; Recut.lastId = id;
+  const btn = $('#btnRecutPrimary');
+  if (btn) btn.disabled = true;
+  setRecutProgress(true, '원본 사진을 준비하는 중…', 4);
+  let okOut = false;
+  try {
+    const src = await originalFor(rec);
+    if (!src) throw new Error('원본 사진을 찾지 못했어요. 이 기기에서 사진을 다시 골라 주세요.');
+    setRecutProgress(true, 'AI 누끼 준비 중…', 8);
+    const item = { type: 'photo', full: src, thumb: src, thumbOrig: src, cut: 'raw' };
+    await applyCutout(item, 'recut');
+    if (!item.sticker) throw new Error(item.cutFail || '누끼를 만들지 못했어요');
+    const m = mediaCache.get(rec.id) || (await Media.get(rec.id).catch(() => null)) || {};
+    m.sticker = item.sticker;
+    m.cutout = item.cutout;
+    m.thumb = item.sticker;
+    m.cut = item.cut;
+    if (!m.full) m.full = src;
+    if (!m.thumbOrig) m.thumbOrig = src;
+    if (!m.mime) m.mime = 'image/jpeg';
+    if (!m.type) m.type = 'photo';
+    await Media.put(rec.id, m);
+    mediaCache.set(rec.id, m);
+    rec.cut = item.cut; rec.engine = item.engine; touch(rec);
+    Store.save(); renderAll();
+    setRecutProgress(true, item.engine === 'ai' ? '누끼 완료' : '간단 누끼로 적용했어요', 100);
+    toast(item.engine === 'ai'
+      ? (rec.isPrimary ? '누끼 따서 달력에 적용했어요' : '누끼를 땄어요. 대표로 지정하면 달력에 걸려요')
+      : '간단 누끼로 적용했어요');
+    if (rec.isPrimary) syncThumb(rec, src, item.sticker);
+    okOut = true;
+  } catch (e) {
+    setRecutProgress(false);
+    toast(String((e && e.message) || '누끼를 따지 못했어요'));
+  } finally {
+    Recut.busy = false;
+    if (btn) btn.disabled = false;
+    setTimeout(() => { if (!Recut.busy) setRecutProgress(false); }, 1400);
+    if (State.selectedDate) {
+      renderDayList(State.selectedDate);
+      updateRecutBar(State.selectedDate);
+      bindImgFallbacks($('#dayList'));
+    }
+    scheduleSync();
+  }
+  return okOut;
+}
+
+/* 누낀 썸네일을 시트/드라이브에도 다시 올려 가족 링크·다른 기기에서 같은 모습이 보이게 합니다. */
+async function syncThumb(rec, srcDataUrl, sticker) {
+  if (!State.backend || State.view === 'view' || !rec.fileId || !sticker) return { ok: false, reason: 'skip' };
+  try {
+    const image = srcDataUrl || await originalFor(rec);
+    if (!image) return { ok: false, reason: 'no-original' };
+    const payload = {
+      action: 'upload', id: rec.id, date: rec.date, time: rec.time, kind: rec.mediaType,
+      thumb: sticker, image: image
+    };
+    const res = await gasPost(payload);
+    if (!res || res.ok !== true) return { ok: false, reason: (res && res.error) || 'upload' };
+    rec.fileId = res.fileId || rec.fileId;
+    rec.thumbId = res.thumbId || rec.thumbId;
+    rec.url = res.url || rec.url;
+    rec.thumbUrl = res.thumbUrl || rec.thumbUrl;
+    touch(rec); Store.save();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: String((e && e.message) || e) };
+  }
+}
+
+/* 하루 창 위쪽 안내 — 대표사진이 아직 원본(raw)일 때만 보입니다. */
+function updateRecutBar(date) {
+  const bar = $('#recutBar');
+  if (!bar) return;
+  const d = date || State.selectedDate;
+  const pr = d ? primaryOf(d) : null;
+  const show = State.view === 'edit' && !!pr && pr.mediaType === 'photo' && !isStickerRecord(pr);
+  bar.classList.toggle('hidden', !show);
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -1845,7 +2128,12 @@ async function onFilesPicked(fileList) {
   }
   if (photos.length) {
     setCutProgress(false, '', 0);
-    if (State.lastCutEngine === 'simple') toast('AI를 못 받아 간단 누끼로 처리했어요. 나중에 다시 시도할 수 있어요.', 3200);
+    const failed = State.pending.filter(x => x.type === 'photo' && x.cut === 'raw' && x.cutFail);
+    if (failed.length) {
+      toast('AI 누끼를 받지 못해 원본으로 담았어요. 저장한 뒤 하루 화면에서 ✂️ 누끼를 다시 땀질 수 있어요.', 4200);
+    } else if (State.lastCutEngine === 'simple') {
+      toast('AI를 못 받아 간단 누끼로 처리했어요. 나중에 다시 시도할 수 있어요.', 3200);
+    }
   }
   if (videos.length) {
     State.videoQueue.push(...videos);
@@ -1968,6 +2256,13 @@ function renderLightbox() {
   $('#lbMemo').textContent = rec.memo || '';
   $('#lbPrev').disabled = lbIdx <= 0;
   $('#lbNext').disabled = lbIdx >= lbList.length - 1;
+  const cutBox = $('#lbCut');
+  if (cutBox) {
+    const canCut = State.view === 'edit' && rec.mediaType === 'photo' && !isStickerRecord(rec);
+    cutBox.classList.toggle('hidden', !canCut);
+    const cb = $('#btnLbCut');
+    if (cb) cb.onclick = () => { closeLightbox(); recutRecord(rec.id); };
+  }
 }
 function closeLightbox() {
   $('#lightbox').classList.remove('on');
@@ -2089,7 +2384,7 @@ async function buildPoster() {
       const img = cache.get(pr.id);
       if (img) {
         const w0 = img.width, h0 = img.height;
-        if (isStickerRecord(pr)) {
+        if (isStickerRecord(pr) || looksLikeSticker(img)) {
           const boxSide = cell * 0.97;
           const sc2 = Math.min(boxSide / w0, boxSide / h0);
           const dw = w0 * sc2, dh = h0 * sc2;
@@ -2354,6 +2649,56 @@ function viewerLink() {
   if (!State.backend) return '';
   return location.origin + location.pathname + '#v=' + b64urlEncode(State.backend);
 }
+function syncLink() {
+  if (!State.backend) return '';
+  return location.origin + location.pathname + '#s=' + b64urlEncode(State.backend);
+}
+/* 클립보드에 복사 — 안 되는 브라우저는 예전 방식으로 한 번 더 시도합니다. */
+async function copyText(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+async function copyLink(kind) {
+  if (!State.backend) {
+    toast('먼저 설정에서 구글 시트를 연결해 주세요');
+    hideSheet('linkSheet');
+    showSheet('setSheet');
+    return false;
+  }
+  const view = kind === 'view';
+  const url = view ? viewerLink() : syncLink();
+  const ok = await copyText(url);
+  toast(ok ? (view ? '가족 열람 링크를 복사했어요' : '내 동기화 링크를 복사했어요')
+           : '복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.');
+  return ok;
+}
+function renderLinkSheet() {
+  const v = viewerLink(), sy = syncLink();
+  const put = (sel, url) => {
+    const el = $(sel);
+    if (!el) return;
+    el.classList.toggle('hidden', !url);
+    el.textContent = url || '';
+  };
+  put('#linkViewText', v);
+  put('#linkSyncText', sy);
+}
 function connectBackend(url) {
   State.backend = String(url || '').trim();
   Store.save();
@@ -2388,6 +2733,14 @@ function bindEvents() {
   $('#btnPoster2').addEventListener('click', savePoster);
   $('#btnAdd').addEventListener('click', () => openEditor(todayStr()));
   $('#btnSettings').addEventListener('click', () => { renderSyncUI(); markCutPrefUI(); stateCutText(); showSheet('setSheet'); });
+  $('#btnLinks').addEventListener('click', () => { renderLinkSheet(); showSheet('linkSheet'); });
+  $('#copyViewLink').addEventListener('click', () => copyLink('view'));
+  $('#copySyncLink').addEventListener('click', () => copyLink('sync'));
+  $('#btnCopySync').addEventListener('click', () => copyLink('sync').then(() => { const l = syncLink(); if (l) $('#viewLinkText').textContent = l; }));
+  $('#btnRecutPrimary').addEventListener('click', () => {
+    const pr = primaryOf(State.selectedDate);
+    if (pr) recutRecord(pr.id);
+  });
 
   // 누끼 / 원본 전환 (편집 창·설정)
   $$('#cutSeg button').forEach(b => b.addEventListener('click', () => switchCutMode(b.dataset.cut)));
@@ -2462,20 +2815,14 @@ function bindEvents() {
   $('#btnCopyView').addEventListener('click', async () => {
     const link = viewerLink();
     if (!link) { toast('먼저 구글 시트를 연결해 주세요'); return; }
-    try {
-      await navigator.clipboard.writeText(link);
-      toast('가족 열람용 링크를 복사했어요');
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = link; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('가족 열람용 링크를 복사했어요'); }
-      catch (e2) { toast('복사하지 못했어요. 아래 링크를 길게 눌러 복사해 주세요.'); }
-      ta.remove();
-    }
+    await copyText(link);
     $('#viewLinkText').textContent = link;
   });
 
-  $('#dropZone').addEventListener('click', () => $('#fileInput').click());
+  $('#dropZone').addEventListener('click', () => {
+    if (State.cutMode !== 'raw') CUT.warmup();
+    $('#fileInput').click();
+  });
   $('#fileInput').addEventListener('change', async (e) => {
     const files = e.target.files;
     await onFilesPicked(files);
@@ -2543,6 +2890,7 @@ async function boot() {
   }
   applyMode();
   bindEvents();
+  if ($('#sVersion')) $('#sVersion').textContent = APP.version;
   markCutPrefUI();
   stateCutText();
   renderAll();
@@ -2593,6 +2941,24 @@ window.__cry = {
   setCutRemover(fn) { __cryTest.remover = fn; CUT.reset(); },
   clearCutRemover() { delete __cryTest.remover; CUT.reset(); },
   cutReset() { CUT.reset(); },
+  cutMode() { return CUT.mode || ''; },
+  setCutMode(m) { CUT.reset(); CUT.mode = (m === 'main' || m === 'worker') ? m : ''; return CUT.mode; },
+  async recut(id) { return await recutRecord(id); },
+  async syncThumb(id) {
+    const r = State.records.find(x => x.id === id);
+    if (!r) return null;
+    const m = mediaCache.get(r.id) || {};
+    return await syncThumb(r, await originalFor(r), m.sticker || '');
+  },
+  links() { return { view: viewerLink(), sync: syncLink() }; },
+  async copyLink(kind) { return await copyLink(kind); },
+  alphaCoverage,
+  async originalInfo(id) {
+    const r = State.records.find(x => x.id === id);
+    if (!r) return null;
+    const src = await originalFor(r);
+    return { head: String(src).slice(0, 24), len: String(src).length };
+  },
   makeSticker, simpleCutout, encodeGif,
   async cutPhoto(dataUrl) {
     const item = { type: 'photo', full: dataUrl, thumb: dataUrl, thumbOrig: dataUrl, cut: 'raw' };

@@ -1,5 +1,5 @@
 /* 울보 달력 — 서비스 워커 (앱 껍데기만 캐시, 시트 통신은 항상 네트워크) */
-const VERSION = 'cry-calendar-v1.1.0';
+const VERSION = 'cry-calendar-v1.1.1';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './cut-worker.js'
 ];
 
 self.addEventListener('install', (e) => {
