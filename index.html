@@ -275,7 +275,7 @@
   .cutprog .bar i{display:block; height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .2s ease}
 
   /* 동영상 → 움짤 구간 고르기 */
-  .clipvideo{width:100%; max-height:44dvh; border-radius:14px; background:#0d1218; display:block}
+  .clipvideo{width:100%; max-height:34dvh; border-radius:14px; background:#0d1218; display:block; object-fit:contain}
   .clipsel{position:relative; height:8px; border-radius:999px; background:#e9edf2; margin:10px 0 2px; overflow:hidden}
   .clipsel i{position:absolute; top:0; bottom:0; background:#bcd7ff}
   .clipline{display:flex; align-items:center; gap:9px; margin-top:6px; font-size:12px; color:var(--sub)}
@@ -512,6 +512,13 @@
   <div class="sheetbody">
     <video id="clipVideo" class="clipvideo" muted playsinline preload="metadata"></video>
     <div class="clipsel"><i id="clipFill"></i></div>
+    <div class="field" style="margin:10px 0 4px">
+      <label>저장 형식</label>
+      <div id="clipMode" class="seg">
+        <button type="button" data-mode="gif" class="on">움짤(GIF)</button>
+        <button type="button" data-mode="video">동영상 원본</button>
+      </div>
+    </div>
     <div class="clipline">
       <span>시작</span><input id="clipStart" type="range" min="0" max="5" step="0.1" value="0"><b id="clipStartVal">0.0초</b>
     </div>
@@ -521,13 +528,6 @@
     <p class="note" id="clipLen">3.0초 구간 · 최대 5초까지 고를 수 있어요.</p>
     <div class="folderow" style="margin-top:8px">
       <button id="clipPreview" class="btn sm">▶ 선택 구간 미리보기</button>
-    </div>
-    <div class="field" style="margin-top:14px">
-      <label>저장 형식</label>
-      <div id="clipMode" class="seg">
-        <button type="button" data-mode="gif" class="on">움짤(GIF)</button>
-        <button type="button" data-mode="video">동영상 원본</button>
-      </div>
     </div>
     <div id="gifProg" class="cutprog hidden"><span id="gifProgTxt">움짤 만드는 중…</span><span class="bar"><i id="gifBar"></i></span></div>
   </div>
@@ -1003,9 +1003,17 @@ function updateDayHead() {
 
 function openDay(date, focusId) {
   State.selectedDate = date;
-  const recs = recordsFor(date);
   $('#dayTitle').textContent = dateLabel(date);
+  renderDayList(date);
   updateDayHead();
+  bindImgFallbacks($('#dayList'));
+  $('#btnAddHere').onclick = () => openEditor(date);
+  showSheet('daySheet');
+  if (focusId) setTimeout(() => openLightbox(focusId), 260);
+}
+
+function renderDayList(date) {
+  const recs = recordsFor(date);
   const ul = $('#dayList');
   ul.innerHTML = '';
   if (!recs.length) {
@@ -1044,10 +1052,6 @@ function openDay(date, focusId) {
     }
     ul.appendChild(li);
   });
-  bindImgFallbacks(ul);
-  $('#btnAddHere').onclick = () => openEditor(date);
-  showSheet('daySheet');
-  if (focusId) setTimeout(() => openLightbox(focusId), 260);
 }
 
 function setPrimary(id) {
@@ -2399,6 +2403,8 @@ function bindEvents() {
       const v = setDayCount(date, dayCount(date) + step, { sync: false });
       $('#dayCryVal').textContent = v;
       updateDayHead();
+      renderDayList(date);
+      bindImgFallbacks($('#dayList'));
       scheduleSync();
     } else {
       State.editCount = Math.max(0, Math.min(99, State.editCount + step));
