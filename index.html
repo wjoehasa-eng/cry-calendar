@@ -75,35 +75,44 @@
   .weekdays span{text-align:center; font-size:11px; font-weight:700; color:var(--sub2); padding:2px 0}
   .weekdays span:first-child{color:#e8697a}
   .weekdays span:last-child{color:#5b8def}
-  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px}
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px}
+  /* 달력 칸 — 배경을 지운 아이(누끼 스티커)가 칸을 거의 꽉 채웁니다. */
   .cell{
-    position:relative; aspect-ratio:3/4; border-radius:9px; overflow:hidden;
-    background:var(--soft); border:1px solid transparent; display:block; width:100%;
+    position:relative; aspect-ratio:3/4; border-radius:10px; overflow:hidden; padding:0;
+    background:#fffdf7; border:1px solid #f3eee3; display:block; width:100%;
     transition:transform .08s ease;
   }
   .cell:active{transform:scale(.97)}
   .cell.blank{background:transparent; border:0; pointer-events:none}
-  .cell.empty{background:#fbfcfe; border:1px solid #f0f2f6}
-  .cell img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .cell.empty{background:#fffdf9; border:1px solid #f5efe2}
+  .cell img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 1px 1.5px rgba(80,60,40,.12))}
+  .cell.raw img,.cell.motion img{object-fit:cover; filter:none}
   .cell .dnum{
-    position:absolute; top:4px; left:4px; min-width:18px; height:18px; padding:0 4px;
+    position:absolute; top:2px; left:4px; z-index:2;
     display:inline-flex; align-items:center; justify-content:center;
-    font-size:10.5px; font-weight:800; border-radius:999px;
-    background:rgba(255,255,255,.94); color:#333b47; box-shadow:0 1px 3px rgba(0,0,0,.14);
+    font-size:10px; font-weight:800; line-height:1; color:#5b6470;
+    text-shadow:0 0 3px #fffdf7, 0 0 3px #fffdf7, 0 1px 0 #fffdf7;
   }
-  .cell.empty .dnum{background:transparent; box-shadow:none; color:#98a2b3; font-weight:700}
-  .cell .cnt{
-    position:absolute; right:4px; bottom:4px; padding:1px 5px; border-radius:999px;
-    background:rgba(25,31,40,.62); color:#fff; font-size:10px; font-weight:800;
-    backdrop-filter:blur(4px); letter-spacing:-.02em;
+  .cell.raw .dnum,.cell.motion .dnum{
+    height:15px; padding:0 4px; border-radius:7px; margin:2px 0 0 2px;
+    background:rgba(255,255,255,.86); color:#3d4652; text-shadow:none;
+    box-shadow:0 1px 2px rgba(17,24,39,.12);
+  }
+  .cell.empty .dnum{color:#b0b8c4; text-shadow:none; font-weight:700}
+  .cell .cry{
+    position:absolute; right:3px; bottom:3px; min-width:17px; height:17px; padding:0 5px;
+    display:inline-flex; align-items:center; justify-content:center; border-radius:999px;
+    background:rgba(255,255,255,.92); color:#c2410c; font-size:9.5px; font-weight:800;
+    letter-spacing:-.02em; box-shadow:0 1px 3px rgba(17,24,39,.14);
   }
   .cell .play{
-    position:absolute; left:4px; bottom:4px; width:18px; height:18px; border-radius:50%;
-    background:rgba(25,31,40,.62); color:#fff; display:grid; place-items:center;
-    font-size:8px; backdrop-filter:blur(4px); padding-left:1px;
+    position:absolute; left:3px; bottom:3px; width:16px; height:16px; border-radius:50%;
+    background:rgba(25,31,40,.55); color:#fff; display:grid; place-items:center;
+    font-size:7px; backdrop-filter:blur(4px); padding-left:1px;
   }
-  .cell.today{box-shadow:0 0 0 2px var(--blue) inset}
-  .cell.today .dnum{background:var(--blue); color:#fff}
+  .cell .crymark{position:absolute; inset:0; display:grid; place-items:center; font-size:19px; opacity:.45}
+  .cell.today{box-shadow:0 0 0 2px var(--blue) inset; border-color:transparent}
+  .cell.today .dnum{color:var(--blue-dark); text-shadow:0 0 3px #fff,0 0 3px #fff}
   .cell.sel{outline:2px solid var(--blue); outline-offset:1px}
   .monthfoot{display:flex; align-items:center; gap:8px; margin-top:12px}
   .monthfoot .grow{flex:1 1 auto}
@@ -133,6 +142,7 @@
   .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}
   .stat{background:var(--soft); border-radius:14px; padding:11px 12px}
   .stat b{display:block; font-size:19px; font-weight:800; letter-spacing:-.02em}
+  .stat b i{font-style:normal; font-size:11.5px; font-weight:700; color:var(--sub); margin-left:2px; letter-spacing:0}
   .stat span{font-size:11.5px; color:var(--sub)}
   .recent{margin-top:12px}
   .recent h2{margin:0 0 8px; font-size:15px; font-weight:800}
@@ -226,7 +236,7 @@
   .drop.has{border-style:solid; background:#f2f7ff; border-color:#bcd7ff; color:var(--blue-dark)}
   .picklist{display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:2px}
   .picklist .pick{position:relative; width:74px; height:74px; border-radius:11px; overflow:hidden; background:#eef1f5; flex:0 0 auto}
-  .picklist .pick img{width:100%; height:100%; object-fit:cover; display:block}
+  .picklist .pick img{width:100%; height:100%; object-fit:contain; display:block; background:#fffdf7}
   .picklist .pick .vt{position:absolute; inset:auto 4px 4px auto; background:rgba(25,31,40,.6); color:#fff; font-size:9px; padding:1px 5px; border-radius:6px; font-weight:700}
   .picklist .pick .rm{position:absolute; right:3px; top:3px; width:19px; height:19px; border-radius:50%; background:rgba(25,31,40,.62); color:#fff; font-size:11px; display:grid; place-items:center; line-height:1}
   .chips{display:flex; flex-wrap:wrap; gap:7px}
@@ -241,6 +251,41 @@
   .folderow{display:flex; gap:8px; align-items:center}
   .note{font-size:11.5px; color:var(--sub2); margin:6px 0 0; line-height:1.45}
   .warn{background:#fff8e6; color:#8a5a00; border-radius:10px; padding:9px 11px; font-size:12px; line-height:1.45; margin-top:8px}
+
+  /* 울음 횟수 조절 (− / +) */
+  .cryrow{display:flex; align-items:center; gap:10px; padding:10px 0 12px; border-bottom:1px solid var(--line); margin:0 0 6px}
+  .cryrow .lab{flex:1 1 auto; min-width:0}
+  .cryrow .lab b{display:block; font-size:13px; font-weight:800}
+  .cryrow .lab span{display:block; font-size:11.5px; color:var(--sub2); margin-top:1px}
+  .stepper{display:inline-flex; align-items:center; background:var(--soft); border-radius:12px; padding:3px; flex:0 0 auto}
+  .stepper button{
+    width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
+    font-size:19px; font-weight:800; color:#3d4652; background:#fff; box-shadow:0 1px 2px rgba(17,24,39,.08);
+  }
+  .stepper button:active{background:#eef1f5}
+  .stepper b{min-width:50px; text-align:center; font-size:16px; font-weight:800; letter-spacing:-.02em}
+  .stepper b i{font-style:normal; font-size:11px; color:var(--sub); margin-left:1px; font-weight:700}
+
+  /* 누끼 / 원본 전환 */
+  .seg{display:flex; gap:4px; background:#eef1f5; border-radius:12px; padding:4px}
+  .seg button{flex:1 1 0; height:34px; border-radius:9px; font-size:12.5px; font-weight:800; color:#5b6470; padding:0 6px}
+  .seg button.on{background:#fff; color:var(--blue-dark); box-shadow:0 1px 3px rgba(17,24,39,.12)}
+  .cutprog{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--sub)}
+  .cutprog .bar{flex:1 1 auto; height:6px; border-radius:999px; background:#e9edf2; overflow:hidden}
+  .cutprog .bar i{display:block; height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .2s ease}
+
+  /* 동영상 → 움짤 구간 고르기 */
+  .clipvideo{width:100%; max-height:44dvh; border-radius:14px; background:#0d1218; display:block}
+  .clipsel{position:relative; height:8px; border-radius:999px; background:#e9edf2; margin:10px 0 2px; overflow:hidden}
+  .clipsel i{position:absolute; top:0; bottom:0; background:#bcd7ff}
+  .clipline{display:flex; align-items:center; gap:9px; margin-top:6px; font-size:12px; color:var(--sub)}
+  .clipline > span{width:26px; flex:0 0 auto; font-weight:700}
+  .clipline > b{width:48px; flex:0 0 auto; text-align:right; color:var(--text); font-variant-numeric:tabular-nums; font-size:12.5px}
+  .clipline input[type=range]{-webkit-appearance:none; appearance:none; flex:1 1 auto; width:100%; height:26px; background:transparent; margin:0}
+  .clipline input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:999px; background:#e3e8ef}
+  .clipline input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--blue); border:2px solid #fff; box-shadow:0 1px 4px rgba(17,24,39,.25); margin-top:-7px}
+  .clipline input[type=range]::-moz-range-track{height:6px; border-radius:999px; background:#e3e8ef}
+  .clipline input[type=range]::-moz-range-thumb{width:18px; height:18px; border:2px solid #fff; border-radius:50%; background:var(--blue)}
 
   /* 전체 사진 보기 */
   .lightbox{position:fixed; inset:0; z-index:60; background:#0d1218; display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity .16s ease}
@@ -305,9 +350,9 @@
     .card{padding:20px}
     .grid,.weekdays{gap:7px}
     .cell{aspect-ratio:4/5; border-radius:14px}
-    .cell .dnum{font-size:12px; min-width:22px; height:22px; top:7px; left:7px}
-    .cell .cnt{font-size:11px; padding:2px 7px; right:7px; bottom:7px}
-    .cell .play{width:22px; height:22px; left:7px; bottom:7px; font-size:9px}
+    .cell .dnum{font-size:11.5px; top:5px; left:6px}
+    .cell .cry{font-size:10.5px; height:19px; min-width:19px; right:5px; bottom:5px}
+    .cell .play{width:20px; height:20px; left:5px; bottom:5px; font-size:8px}
     .mtitle b{font-size:20px}
     .fab{right:calc(50% - 520px + 18px)}
   }
@@ -359,9 +404,9 @@
     </div>
 
     <div id="statsBox" class="stats hidden">
-      <div class="stat"><b id="stTotal">0</b><span>이번 달 울음</span></div>
-      <div class="stat"><b id="stPhoto">0</b><span>사진</span></div>
-      <div class="stat"><b id="stVideo">0</b><span>동영상</span></div>
+      <div class="stat"><b id="stTotal">0<i>회</i></b><span>이번 달 울음</span></div>
+      <div class="stat"><b id="stPhoto">0<i>장</i></b><span>사진</span></div>
+      <div class="stat"><b id="stVideo">0<i>개</i></b><span>움짤·영상</span></div>
     </div>
 
     <section id="recentBox" class="recent hidden">
@@ -391,7 +436,17 @@
     </div>
     <button class="closebtn" data-close="daySheet" aria-label="닫기">✕</button>
   </div>
-  <div class="sheetbody"><ul id="dayList" class="reclist"></ul></div>
+  <div class="sheetbody">
+    <div id="dayCryRow" class="cryrow edit-only">
+      <div class="lab"><b>이 날 울음 횟수</b><span>사진 장수와 별개로 적어 주세요</span></div>
+      <div class="stepper">
+        <button type="button" data-cry="-1" aria-label="울음 횟수 줄이기">−</button>
+        <b><span id="dayCryVal">0</span><i>회</i></b>
+        <button type="button" data-cry="1" aria-label="울음 횟수 늘리기">+</button>
+      </div>
+    </div>
+    <ul id="dayList" class="reclist"></ul>
+  </div>
   <div class="sheetfoot edit-only"><button id="btnAddHere" class="btn primary block">＋ 이 날 기록 추가</button></div>
 </section>
 
@@ -409,6 +464,23 @@
       <input id="fileInput" type="file" accept="image/*,video/*" multiple class="hidden">
       <div id="pickList" class="picklist"></div>
       <p class="note">사진은 자동으로 보기 좋은 크기로 줄여서 저장해요. 동영상은 20MB 이하 짧은 영상(약 20초)을 권장합니다.</p>
+    </div>
+    <div class="field">
+      <label>사진 배경</label>
+      <div id="cutSeg" class="seg">
+        <button type="button" data-cut="ai" class="on">배경 지우기(누끼)</button>
+        <button type="button" data-cut="raw">원본 쓰기</button>
+      </div>
+      <div id="cutProg" class="cutprog hidden"><span id="cutProgTxt">AI 누끼 준비 중…</span><span class="bar"><i id="cutBar"></i></span></div>
+      <p class="note">누끼는 이 기기 안에서만 처리되고 사진은 밖으로 나가지 않아요. 달력 칸에는 배경을 지운 모습이 크게 걸리고, 날짜를 눌러 열면 원본 사진을 그대로 볼 수 있어요.</p>
+    </div>
+    <div id="editCryRow" class="cryrow">
+      <div class="lab"><b>이 날 울음 횟수</b><span>사진 장수와 별개로 적어 주세요</span></div>
+      <div class="stepper">
+        <button type="button" data-cry="-1" aria-label="울음 횟수 줄이기">−</button>
+        <b><span id="editCryVal">1</span><i>회</i></b>
+        <button type="button" data-cry="1" aria-label="울음 횟수 늘리기">+</button>
+      </div>
     </div>
     <div class="field">
       <label>언제</label>
@@ -429,6 +501,37 @@
   <div class="sheetfoot">
     <button id="btnSaveRec" class="btn primary block">저장</button>
   </div>
+</section>
+
+<section id="clipSheet" class="sheet" aria-label="동영상 구간 고르기">
+  <div class="handle"></div>
+  <div class="sheethead">
+    <div class="t"><b>움짤로 만들 구간</b><span id="clipSub">동영상에서 움직이는 부분을 골라 주세요</span></div>
+    <button class="closebtn" data-close="clipSheet" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheetbody">
+    <video id="clipVideo" class="clipvideo" muted playsinline preload="metadata"></video>
+    <div class="clipsel"><i id="clipFill"></i></div>
+    <div class="clipline">
+      <span>시작</span><input id="clipStart" type="range" min="0" max="5" step="0.1" value="0"><b id="clipStartVal">0.0초</b>
+    </div>
+    <div class="clipline">
+      <span>끝</span><input id="clipEnd" type="range" min="0" max="5" step="0.1" value="3"><b id="clipEndVal">3.0초</b>
+    </div>
+    <p class="note" id="clipLen">3.0초 구간 · 최대 5초까지 고를 수 있어요.</p>
+    <div class="folderow" style="margin-top:8px">
+      <button id="clipPreview" class="btn sm">▶ 선택 구간 미리보기</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>저장 형식</label>
+      <div id="clipMode" class="seg">
+        <button type="button" data-mode="gif" class="on">움짤(GIF)</button>
+        <button type="button" data-mode="video">동영상 원본</button>
+      </div>
+    </div>
+    <div id="gifProg" class="cutprog hidden"><span id="gifProgTxt">움짤 만드는 중…</span><span class="bar"><i id="gifBar"></i></span></div>
+  </div>
+  <div class="sheetfoot"><button id="clipSave" class="btn primary block">움짤 만들기</button></div>
 </section>
 
 <!-- 설정 -->
@@ -466,10 +569,19 @@
       <p id="viewLinkText" class="note"></p>
     </div>
     <div class="section">
+      <h4>사진 배경 지우기(누끼)</h4>
+      <p>사진을 담을 때 아이만 남기고 배경을 지워 달력 칸에 크게 걸어요. 모든 처리는 이 기기 안에서 하고 사진은 밖으로 나가지 않아요. 처음 한 번만 AI 모델을 받아 둡니다.</p>
+      <div id="setCut" class="seg">
+        <button type="button" data-cutset="on">자동 누끼</button>
+        <button type="button" data-cutset="off">원본 그대로</button>
+      </div>
+      <p id="cutState" class="note">아직 AI를 쓰지 않았어요.</p>
+    </div>
+    <div class="section">
       <h4>기록</h4>
       <div class="kv"><span>이 기기에 저장된 기록</span><b id="sCount">0건</b></div>
       <div class="kv"><span>마지막 동기화</span><b id="sSynced">—</b></div>
-      <div class="kv"><span>앱 버전</span><b>1.0.0</b></div>
+      <div class="kv"><span>앱 버전</span><b>1.1.0</b></div>
     </div>
     <div class="section">
       <p style="margin:0">사진·영상은 내 구글 드라이브의 「[비공개] 울보 달력 미디어」 폴더에만 저장됩니다. 앱은 광고·분석 도구를 쓰지 않고, 기록을 다른 곳으로 보내지 않습니다.</p>
@@ -511,25 +623,34 @@
    · 기기에 먼저 저장하고, 시트가 연결되면 업로드·병합합니다.
    · 개인정보(이름·생년월일·연락처)는 코드에 넣지 않습니다.
    ──────────────────────────────────────────────────────────────── */
-const APP = { version: '1.0.0', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media' };
+const APP = { version: '1.1.0', lsKey: 'cry-calendar.v1', viewerKey: 'cry-calendar.viewer', dbName: 'cry-calendar-media', dbStore: 'media', cutKey: 'cry-calendar.cutout' };
 const REASONS = ['배고픔', '졸림', '떼쓰기', '형아', '아파서', '기타'];
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024;   // Apps Script 업로드 한도 고려
-const PHOTO_MAX = 1280, THUMB_MAX = 480, VIDEO_THUMB_MAX = 900;
+const PHOTO_MAX = 1280, THUMB_MAX = 480, VIDEO_THUMB_MAX = 900, STICKER_MAX = 760;
+const GIF_MAX_W = 480, GIF_FPS = 10, CLIP_MAX = 5, CLIP_MIN = 0.5;
 
 const State = {
   view: 'edit',            // edit | view
   backend: '',
-  records: [],             // {id,date,time,mediaType,fileId,thumbId,url,thumbUrl,isPrimary,reason,memo,createdAt,updatedAt,deleted}
+  records: [],             // {id,date,time,mediaType,fileId,thumbId,url,thumbUrl,isPrimary,reason,memo,cut,createdAt,updatedAt,deleted}
+  days: {},                // 'YYYY-MM-DD' -> { count, updatedAt }  (사진 수와 별개인 실제 울음 횟수)
   month: startOfMonth(new Date()),
   selectedDate: todayStr(),
   editingId: null,
   editDate: todayStr(),
-  pending: [],             // 새로 고른 미디어 [{type,thumb,full,blob,mime,name}]
+  editCount: 0,            // 편집 창에서 조절 중인 그 날 울음 횟수
+  cutPref: 'on',           // on | off (사진을 고를 때 자동으로 누낀)
+  pending: [],             // 새로 고른 미디어 [{type,thumb,thumbOrig,full,blob,mime,name,cut,sticker,engine}]
+  videoQueue: [],          // 움짤로 바꿀 동영상 파일들
   sync: 'off',             // off | busy | ok | err
   syncText: '',
-  uploading: false
+  uploading: false,
+  lastCutEngine: '',
+  lastCutAt: ''
 };
-const mediaCache = new Map();   // id -> {full, thumb, mime, type}
+const mediaCache = new Map();   // id -> {full, thumb, thumbOrig, mime, type, cut}
+const gifUrls = new Map();      // id -> blob URL (움짤 자동 재생용)
+const __cryTest = {};           // 테스트용 갈아끼우기 지점(실제 앱에서는 쓰지 않음)
 
 /* ── 도우미 ── */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -620,6 +741,7 @@ const Store = {
       if (!raw) return;
       const d = JSON.parse(raw);
       if (Array.isArray(d.records)) State.records = d.records;
+      if (d.days && typeof d.days === 'object') State.days = d.days;
       if (typeof d.backend === 'string') State.backend = d.backend;
       if (d.syncedAt) State.syncedAt = d.syncedAt;
     } catch (e) { /* 손상된 캐시는 무시하고 새로 시작 */ }
@@ -627,7 +749,7 @@ const Store = {
   save() {
     try {
       localStorage.setItem(APP.lsKey, JSON.stringify({
-        v: 1, records: State.records, backend: State.backend, syncedAt: State.syncedAt || ''
+        v: 2, records: State.records, days: State.days, backend: State.backend, syncedAt: State.syncedAt || ''
       }));
     } catch (e) { toast('기기 저장 공간이 부족해 저장하지 못했어요'); }
   }
@@ -646,14 +768,71 @@ function primaryOf(date) {
   return list.find(r => r.isPrimary) || list[0] || null;
 }
 function touch(rec) { rec.updatedAt = new Date().toISOString(); return rec; }
+function isMotion(rec) { return !!rec && (rec.mediaType === 'video' || rec.mediaType === 'gif'); }
+
+/* ── 날짜별 울음 횟수 (사진 장수와 별개) ─────────────────────────────
+   · State.days[date].count 에 실제 운 횟수를 따로 저장합니다.
+   · 예전(v1.0) 기록은 그 날 기록 수를 첫 추정값으로 보여 주고, 사용자가
+     − / + 로 한 번 바꾸면 그때부터 독립된 숫자로 저장됩니다. */
+function hasOwnCount(date) { return !!(State.days[date] && typeof State.days[date].count === 'number'); }
+function dayCount(date) {
+  if (hasOwnCount(date)) return State.days[date].count;
+  return recordsFor(date).length;
+}
+function setDayCount(date, n, opts) {
+  const v = Math.max(0, Math.min(99, Math.round(Number(n) || 0)));
+  const prev = State.days[date] || {};
+  State.days[date] = { count: v, updatedAt: new Date().toISOString(), createdAt: prev.createdAt || new Date().toISOString() };
+  Store.save();
+  renderAll();
+  if (!opts || opts.sync !== false) scheduleSync();
+  return v;
+}
+function monthDayKeys(d) {
+  const k = monthKey(d || State.month);
+  const set = new Set();
+  liveRecords().forEach(r => { if (String(r.date).slice(0, 7) === k) set.add(r.date); });
+  Object.keys(State.days).forEach(x => { if (String(x).slice(0, 7) === k) set.add(x); });
+  return Array.from(set).sort();
+}
+function monthCry(d) {
+  return monthDayKeys(d).reduce((s, x) => s + dayCount(x), 0);
+}
 
 /* ── 미디어 소스 ── */
 function mediaOf(rec) { return mediaCache.get(rec.id) || null; }
+function isStickerRecord(rec) {
+  if (!rec || isMotion(rec)) return false;
+  const m = mediaOf(rec);
+  if (m && m.sticker) return true;
+  return rec.cut === 'ai' || rec.cut === 'simple';
+}
+/* 달력·모아보기·포스터에는 누낀 스티커를, 서운/상세 목록에는 원본 썸네일을 씁니다. */
 function thumbSrc(rec) {
   const m = mediaOf(rec);
   if (m && m.thumb) return m.thumb;
   if (m && m.full && typeof m.full === 'string' && rec.mediaType === 'photo') return m.full;
   return rec.thumbUrl || rec.url || '';
+}
+function origThumb(rec) {
+  const m = mediaOf(rec);
+  if (m && m.thumbOrig) return m.thumbOrig;
+  return thumbSrc(rec);
+}
+function gifUrl(rec) {
+  if (!rec || rec.mediaType !== 'gif') return '';
+  const m = mediaOf(rec);
+  if (m && m.full instanceof Blob) {
+    let u = gifUrls.get(rec.id);
+    if (!u) { u = URL.createObjectURL(m.full); gifUrls.set(rec.id, u); }
+    return u;
+  }
+  return '';
+}
+function cellSrc(rec) {
+  if (!rec) return '';
+  if (rec.mediaType === 'gif') return gifUrl(rec) || thumbSrc(rec);
+  return thumbSrc(rec);
 }
 function fullSrc(rec) {
   const m = mediaOf(rec);
@@ -703,17 +882,15 @@ function renderCalendar() {
   const y = State.month.getFullYear(), m = State.month.getMonth();
   $('#monthTitle').textContent = y + '년 ' + (m + 1) + '월';
   const list = monthRecords(State.month);
-  const days = new Set(list.map(r => r.date));
-  const total = list.length;
-  const videos = list.filter(r => r.mediaType === 'video').length;
+  const cry = monthCry(State.month);
   const topReason = (() => {
     const c = {};
     list.forEach(r => { if (r.reason) c[r.reason] = (c[r.reason] || 0) + 1; });
     const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
     return e ? e[0] : '';
   })();
-  $('#monthSub').textContent = total
-    ? '이번 달 ' + total + '번 울었어요' + (topReason ? ' · 가장 많은 이유 ' + topReason : '')
+  $('#monthSub').textContent = (cry || list.length)
+    ? '이번 달 ' + cry + '번 울었어요' + (topReason ? ' · 가장 많은 이유 ' + topReason : '')
     : '이번 달은 아직 조용해요';
 
   const grid = $('#grid');
@@ -729,17 +906,27 @@ function renderCalendar() {
     const date = y + '-' + pad(m + 1) + '-' + pad(d);
     const recs = recordsFor(date);
     const pr = primaryOf(date);
+    const cry = dayCount(date);
+    const cls = ['cell'];
+    if (!pr && !recs.length && !cry) cls.push('empty');
+    if (!pr && cry > 0) cls.push('cryonly');
+    if (pr && !isStickerRecord(pr)) cls.push(isMotion(pr) ? 'motion' : 'raw');
+    if (date === today) cls.push('today');
     const btn = document.createElement('button');
-    btn.className = 'cell' + (recs.length ? '' : ' empty') + (date === today ? ' today' : '');
+    btn.className = cls.join(' ');
     btn.dataset.date = date;
     btn.setAttribute('role', 'gridcell');
-    btn.setAttribute('aria-label', (m + 1) + '월 ' + d + '일' + (recs.length ? ' 울보 ' + recs.length + '건' : ' 기록 없음'));
+    const bits = [(m + 1) + '월 ' + d + '일'];
+    if (cry) bits.push('울음 ' + cry + '회');
+    if (recs.length) bits.push('사진·영상 ' + recs.length + '건');
+    btn.setAttribute('aria-label', bits.join(' · '));
     let html = '';
-    const src = pr ? thumbSrc(pr) : '';
+    const src = pr ? cellSrc(pr) : '';
     if (pr && src) html += '<img src="' + esc(src) + '" alt="" data-rec="' + esc(pr.id) + '" loading="lazy" decoding="async">';
-    html += '<span class="dnum">' + d + '</span>';
-    if (recs.length > 1) html += '<span class="cnt">+' + (recs.length - 1) + '</span>';
-    if (pr && pr.mediaType === 'video') html += '<span class="play">▶</span>';
+    else if (!pr && cry > 0) html += '<span class="crymark">😭</span>';
+    html += '<i class="dnum">' + d + '</i>';
+    if (cry >= 2) html += '<span class="cry">' + cry + '번</span>';
+    if (pr && isMotion(pr)) html += '<span class="play">▶</span>';
     btn.innerHTML = html;
     btn.addEventListener('click', () => openDay(date));
     grid.appendChild(btn);
@@ -754,10 +941,13 @@ function renderCalendar() {
 
 function renderStats() {
   const list = monthRecords(State.month);
-  $('#statsBox').classList.toggle('hidden', list.length === 0);
-  $('#stTotal').textContent = list.length;
-  $('#stPhoto').textContent = list.filter(r => r.mediaType !== 'video').length;
-  $('#stVideo').textContent = list.filter(r => r.mediaType === 'video').length;
+  const cry = monthCry(State.month);
+  const photos = list.filter(r => r.mediaType === 'photo').length;
+  const motions = list.filter(isMotion).length;
+  $('#statsBox').classList.toggle('hidden', !list.length && !cry);
+  $('#stTotal').innerHTML = cry + '<i>회</i>';
+  $('#stPhoto').innerHTML = photos + '<i>장</i>';
+  $('#stVideo').innerHTML = motions + '<i>개</i>';
 }
 
 function renderRecent() {
@@ -770,11 +960,11 @@ function renderRecent() {
     const b = document.createElement('button');
     b.className = 'rcard';
     b.dataset.id = rec.id;
-    const src = thumbSrc(rec);
+    const src = origThumb(rec);
     b.innerHTML = '<div class="ph">' + (src ? '<img src="' + esc(src) + '" alt="" data-rec="' + esc(rec.id) + '" loading="lazy">' : '') +
-      (rec.mediaType === 'video' ? '<span class="play">▶</span>' : '') + '</div>' +
+      (isMotion(rec) ? '<span class="play">▶</span>' : '') + '</div>' +
       '<b>' + (parseDate(rec.date).getMonth() + 1) + '/' + parseDate(rec.date).getDate() + ' ' + timeLabel(rec.time) + '</b>' +
-      '<span>' + esc(rec.reason || '울보') + '</span>';
+      '<span>' + esc(rec.reason || '울보') + ' · ' + dayCount(rec.date) + '회</span>';
     b.addEventListener('click', () => openDay(rec.date, rec.id));
     strip.appendChild(b);
   });
@@ -795,31 +985,47 @@ function renderSyncUI() {
 }
 
 /* ── 하루 타임라인 ── */
+function updateDayHead() {
+  const date = State.selectedDate;
+  const recs = recordsFor(date);
+  const cry = dayCount(date);
+  const photos = recs.filter(r => r.mediaType === 'photo').length;
+  const motions = recs.filter(isMotion).length;
+  const bits = [];
+  if (State.view === 'view') bits.push('<b>울음 ' + cry + '회</b>');
+  else bits.push('<span class="daycount">울음 ' + cry + '회</span>');
+  if (photos) bits.push('사진 ' + photos + '장');
+  if (motions) bits.push('움짤·영상 ' + motions + '개');
+  $('#daySub').innerHTML = (!recs.length && !cry) ? '이 날은 기록이 없어요' : bits.join(' · ');
+  const v = $('#dayCryVal');
+  if (v) v.textContent = cry;
+}
+
 function openDay(date, focusId) {
   State.selectedDate = date;
   const recs = recordsFor(date);
   $('#dayTitle').textContent = dateLabel(date);
-  $('#daySub').innerHTML = recs.length
-    ? '<span class="daycount">' + recs.length + '번 울었어요</span>'
-    : '이 날은 기록이 없어요';
+  updateDayHead();
   const ul = $('#dayList');
   ul.innerHTML = '';
   if (!recs.length) {
-    ul.innerHTML = '<li class="dayempty"><div class="big">🌤️</div><p>이 날은 울지 않았어요.<br>' +
-      (State.view === 'edit' ? '아래 버튼으로 기록을 남길 수 있어요.' : '') + '</p></li>';
+    ul.innerHTML = '<li class="dayempty"><div class="big">🌤️</div><p>' +
+      (dayCount(date) > 0 ? '사진 없이 <b>울음 ' + dayCount(date) + '회</b>로 적어 둔 날이에요.<br>' : '이 날은 울지 않았어요.<br>') +
+      (State.view === 'edit' ? '위의 − / + 로 횟수만 적거나, 아래 버튼으로 기록을 남길 수 있어요.' : '') + '</p></li>';
   }
   recs.forEach(rec => {
     const li = document.createElement('li');
     li.className = 'rec';
-    const src = thumbSrc(rec);
+    const src = origThumb(rec);
     li.innerHTML =
       '<button class="thumb" data-act="open">' +
         (src ? '<img src="' + esc(src) + '" alt="" data-rec="' + esc(rec.id) + '" loading="lazy">' : '<span></span>') +
-        (rec.mediaType === 'video' ? '<span class="play">▶</span>' : '') +
+        (isMotion(rec) ? '<span class="play">▶</span>' : '') +
       '</button>' +
       '<div class="body">' +
         '<div class="meta"><b>' + timeLabel(rec.time) + '</b>' +
           (rec.reason ? '<span class="chip">' + esc(rec.reason) + '</span>' : '') +
+          (rec.mediaType === 'gif' ? '<span class="chip">움짤</span>' : rec.mediaType === 'video' ? '<span class="chip">동영상</span>' : '') +
           (rec.isPrimary ? '<span class="chip star">⭐ 대표</span>' : '') +
         '</div>' +
         (rec.memo ? '<p class="memo">' + esc(rec.memo) + '</p>' : '') +
@@ -877,7 +1083,12 @@ function openEditor(date, id) {
   $('#editDate').textContent = dateLabel(date);
   $('#fTime').value = rec ? rec.time : (date === todayStr() ? nowTime() : '12:00');
   $('#fMemo').value = rec ? (rec.memo || '') : '';
+  State.editCount = rec ? dayCount(date) : Math.max(1, dayCount(date));
+  $('#editCryVal').textContent = State.editCount;
   renderReasonChips(rec ? rec.reason : '');
+  State.cutMode = rec ? (rec.cut === 'raw' ? 'raw' : 'ai') : (State.cutPref === 'on' ? 'ai' : 'raw');
+  setCutUI(State.cutMode);
+  setCutProgress(false);
   renderPickList();
   const existing = rec ? [rec] : [];
   const dz = $('#dropZone');
@@ -885,6 +1096,25 @@ function openEditor(date, id) {
   dz.innerHTML = '<span class="ico">📷</span>' + (existing.length || State.pending.length ? '사진·동영상 더 고르기' : '눌러서 사진이나 동영상 고르기');
   $('#editWarn').classList.add('hidden');
   showSheet('editSheet');
+}
+
+function setCutUI(mode) {
+  State.cutMode = mode === 'raw' ? 'raw' : 'ai';
+  $$('#cutSeg button').forEach(b => b.classList.toggle('on', b.dataset.cut === State.cutMode));
+}
+function setCutProgress(on, text, pct) {
+  const box = $('#cutProg');
+  if (!box) return;
+  box.classList.toggle('hidden', !on);
+  if (text != null) $('#cutProgTxt').textContent = text;
+  if (pct != null) $('#cutBar').style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
+}
+function setGifProgress(on, text, pct) {
+  const box = $('#gifProg');
+  if (!box) return;
+  box.classList.toggle('hidden', !on);
+  if (text != null) $('#gifProgTxt').textContent = text;
+  if (pct != null) $('#gifBar').style.width = Math.max(0, Math.min(100, Math.round(pct))) + '%';
 }
 
 function renderReasonChips(selected) {
@@ -918,7 +1148,8 @@ function renderPickList() {
     if (src) {
       const d = document.createElement('div');
       d.className = 'pick';
-      d.innerHTML = '<img src="' + esc(src) + '" alt="">' + (rec.mediaType === 'video' ? '<span class="vt">영상</span>' : '');
+      d.innerHTML = '<img src="' + esc(src) + '" alt="">' +
+        (isMotion(rec) ? '<span class="vt">' + (rec.mediaType === 'gif' ? '움짤' : '영상') + '</span>' : (rec.cut && rec.cut !== 'raw' ? '<span class="vt">누낀</span>' : ''));
       box.appendChild(d);
     }
   }
@@ -926,7 +1157,7 @@ function renderPickList() {
     const d = document.createElement('div');
     d.className = 'pick';
     d.innerHTML = '<img src="' + esc(p.thumb) + '" alt="">' +
-      (p.type === 'video' ? '<span class="vt">영상</span>' : '') +
+      (p.type === 'video' ? '<span class="vt">영상</span>' : p.type === 'gif' ? '<span class="vt">움짤</span>' : (p.cut && p.cut !== 'raw' ? '<span class="vt">누낀</span>' : '')) +
       '<button class="rm" data-i="' + i + '" aria-label="빼기">✕</button>';
     d.querySelector('.rm').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -961,33 +1192,628 @@ function drawScaled(source, maxSide, quality) {
   ctx.drawImage(source, 0, 0, w, h);
   return c.toDataURL('image/jpeg', quality || 0.82);
 }
-async function processFile(file) {
-  const isVideo = /^video\//.test(file.type) || /\.(mp4|mov|webm|m4v|3gp)$/i.test(file.name || '');
-  if (isVideo) {
-    if (file.size > MAX_VIDEO_BYTES) {
-      throw new Error('동영상이 너무 커요(' + (file.size / 1048576).toFixed(1) + 'MB). 20MB 이하 짧은 영상만 올릴 수 있어요.');
-    }
-    const url = URL.createObjectURL(file);
-    const v = document.createElement('video');
-    v.preload = 'metadata'; v.muted = true; v.playsInline = true; v.src = url;
-    await new Promise((res, rej) => {
-      const t = setTimeout(() => rej(new Error('동영상을 읽지 못했어요. 다른 파일로 다시 시도해 주세요.')), 12000);
-      v.onloadeddata = () => { clearTimeout(t); res(); };
-      v.onerror = () => { clearTimeout(t); rej(new Error('이 동영상 형식은 브라우저에서 읽을 수 없어요.')); };
-    });
-    try { v.currentTime = Math.min(0.2, (v.duration || 1) / 3); await new Promise(r => { v.onseeked = r; setTimeout(r, 700); }); } catch (e) { }
-    const thumb = drawScaled(v, VIDEO_THUMB_MAX, 0.8);
-    URL.revokeObjectURL(url);
-    return { type: 'video', thumb, blob: file, mime: file.type || 'video/mp4', name: file.name };
-  }
+/* ── 사진 준비(축소·썸네일) ── */
+async function processPhoto(file) {
   const dataUrl = await readAsDataURL(file);
   let src;
   try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch (e) { src = await loadImageEl(dataUrl); }
   const full = drawScaled(src, PHOTO_MAX, 0.82);
-  const thumb = drawScaled(src, THUMB_MAX, 0.78);
+  const thumbOrig = drawScaled(src, THUMB_MAX, 0.78);
   if (src.close) try { src.close(); } catch (e) { }
-  return { type: 'photo', thumb, full, mime: 'image/jpeg', name: file.name };
+  return { type: 'photo', thumb: thumbOrig, thumbOrig: thumbOrig, full: full, mime: 'image/jpeg', name: file.name, cut: 'raw', engine: '' };
+}
+function isVideoFile(f) {
+  return /^video\//.test(f.type) || /\.(mp4|mov|webm|m4v|3gp|ogv)$/i.test(f.name || '');
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   온디바이스 누끼(배경 지우기)
+   · 1순위: @imgly/background-removal 를 Web Worker 안에서 동적 import
+     (모델·WASM 은 IMG.LY CDN). 무거운 연산이 별도 스레드에서 돌아
+     화면이 멈추지 않고, 실패해도 앱 전체가 죽지 않습니다.
+   · 2순위: CDN·모델을 못 받으면 기기 안에서 가장자리 색으로 배경을
+     지우는 간단 누끼로 대체합니다.
+   · 두 경우 모두 투명 여백을 잘라내고 흰 스티커 테두리를 입혀
+     달력 칸에 크게 걸 수 있는 PNG 를 만듭니다.
+   ───────────────────────────────────────────────────────────────── */
+const CUT_WORKER_SRC = [
+  "let modP = null;",
+  "async function load(srcs){ var err; for (var i = 0; i < srcs.length; i++) { try { return await import(srcs[i]); } catch (e) { err = e; } } throw err || new Error('import'); }",
+  "self.onmessage = async function (ev) {",
+  "  var d = ev.data || {};",
+  "  var post = function (m) { self.postMessage(m); };",
+  "  try {",
+  "    if (!modP) modP = load(d.srcs || []);",
+  "    var mod = await modP;",
+  "    var fn = mod.removeBackground || mod.default;",
+  "    if (typeof fn !== 'function') throw new Error('removeBackground 없음');",
+  "    var out = await fn(d.blob, { model: d.model || 'isnet_quint8', output: { format: 'image/png' }, progress: function (k, cur, tot) { post({ t: 'p', id: d.id, k: k, cur: cur, tot: tot }); } });",
+  "    var buf = await out.arrayBuffer();",
+  "    post({ t: 'ok', id: d.id, buf: buf, type: out.type || 'image/png' }, [buf]);",
+  "  } catch (e) {",
+  "    modP = null;",
+  "    post({ t: 'err', id: d.id, msg: String((e && e.message) || e) });",
+  "  }",
+  "};"
+].join('\n');
+
+const CUT = {
+  worker: null,
+  seq: 0,
+  waiting: new Map(),
+  srcs: [
+    'https://esm.sh/@imgly/background-removal@1.7.0',
+    'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'
+  ],
+  ensure() {
+    if (this.worker) return this.worker;
+    if (typeof Worker === 'undefined') throw new Error('worker 없음');
+    const url = URL.createObjectURL(new Blob([CUT_WORKER_SRC], { type: 'text/javascript' }));
+    const w = new Worker(url, { type: 'module' });
+    const fail = (msg) => {
+      this.waiting.forEach(req => req.reject(new Error(msg || 'worker')));
+      this.waiting.clear();
+      this.worker = null;
+    };
+    w.onmessage = (e) => {
+      const d = e.data || {};
+      const req = this.waiting.get(d.id);
+      if (!req) return;
+      if (d.t === 'p') { try { req.onProgress && req.onProgress(d); } catch (err) { } return; }
+      this.waiting.delete(d.id);
+      if (d.t === 'ok') req.resolve(new Blob([d.buf], { type: d.type || 'image/png' }));
+      else req.reject(new Error(d.msg || '누끼 실패'));
+    };
+    w.onerror = () => fail('worker error');
+    this.worker = w;
+    return w;
+  },
+  async remove(blob, onProgress) {
+    if (typeof __cryTest.remover === 'function') return await __cryTest.remover(blob, onProgress);
+    const w = this.ensure();
+    const id = 'q' + (++this.seq);
+    return await new Promise((resolve, reject) => {
+      const tm = setTimeout(() => { this.waiting.delete(id); reject(new Error('timeout')); }, 120000);
+      this.waiting.set(id, {
+        onProgress: onProgress,
+        resolve: (b) => { clearTimeout(tm); resolve(b); },
+        reject: (e) => { clearTimeout(tm); reject(e); }
+      });
+      w.postMessage({ id: id, blob: blob, srcs: this.srcs, model: 'isnet_quint8' });
+    });
+  },
+  reset() {
+    if (this.worker) { try { this.worker.terminate(); } catch (e) { } }
+    this.worker = null; this.waiting.clear();
+  }
+};
+
+function cutProgressText(d) {
+  const k = String(d.k || '');
+  const pct = d.tot ? Math.round(100 * d.cur / d.tot) : 0;
+  if (/fetch|download|asset/i.test(k)) return 'AI 모델 받는 중 ' + pct + '%';
+  if (/compute|infer|segment/i.test(k)) return '아이를 찾는 중… ' + pct + '%';
+  return 'AI 누끼 처리 중…';
+}
+
+/* 가장자리 색으로 지우는 간단 누끼 — AI를 못 쓸 때의 대안 */
+async function simpleCutout(imgSrc) {
+  const im = await loadImageEl(imgSrc);
+  const maxSide = 720;
+  const sc = Math.min(1, maxSide / Math.max(im.width, im.height));
+  const w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(im, 0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  // 테두리 평균색
+  let br = 0, bg = 0, bb = 0, n = 0;
+  const add = (p) => { br += d[p]; bg += d[p + 1]; bb += d[p + 2]; n++; };
+  for (let x = 0; x < w; x += 2) { add((x) * 4); add(((h - 1) * w + x) * 4); }
+  for (let y = 0; y < h; y += 2) { add((y * w) * 4); add((y * w + w - 1) * 4); }
+  if (!n) return '';
+  br /= n; bg /= n; bb /= n;
+  const tol = 46;
+  const near = (p) => {
+    const dr = d[p] - br, dg = d[p + 1] - bg, db = d[p + 2] - bb;
+    return (dr * dr + dg * dg + db * db) <= tol * tol * 3;
+  };
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+  let filled = 0;
+  while (stack.length) {
+    const p = stack.pop();
+    if (seen[p]) continue;
+    seen[p] = 1;
+    const q = p * 4;
+    if (!near(q)) continue;
+    filled++;
+    const x = p % w, y = (p - x) / w;
+    if (x > 0) stack.push(p - 1);
+    if (x < w - 1) stack.push(p + 1);
+    if (y > 0) stack.push(p - w);
+    if (y < h - 1) stack.push(p + w);
+  }
+  if (filled / (w * h) > 0.94 || filled / (w * h) < 0.02) return ''; // 배경을 가려낼 수 없음
+  const out = ctx.createImageData(w, h);
+  out.data.set(d);
+  for (let p = 0; p < w * h; p++) if (seen[p] && near(p * 4)) out.data[p * 4 + 3] = 0;
+  ctx.putImageData(out, 0, 0);
+  return c.toDataURL('image/png');
+}
+
+/* 투명 여백을 잘라내고 흰 스티커 테두리·그림자를 입힙니다. */
+async function makeSticker(cutSrc) {
+  const im = await loadImageEl(cutSrc);
+  const c0 = document.createElement('canvas');
+  c0.width = im.width; c0.height = im.height;
+  const x0 = c0.getContext('2d', { willReadFrequently: true });
+  x0.drawImage(im, 0, 0);
+  const d = x0.getImageData(0, 0, c0.width, c0.height).data;
+  let minX = c0.width, minY = c0.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < c0.height; y++) {
+    const row = y * c0.width * 4;
+    for (let x = 0; x < c0.width; x++) {
+      if (d[row + x * 4 + 3] > 12) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0 || maxY < 0) return null;
+  const pad = Math.max(1, Math.round(Math.max(maxX - minX, maxY - minY) * 0.01));
+  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+  maxX = Math.min(c0.width - 1, maxX + pad); maxY = Math.min(c0.height - 1, maxY + pad);
+  const w = maxX - minX + 1, h = maxY - minY + 1;
+  const stroke = Math.max(3, Math.round(Math.max(w, h) * 0.03));
+  const margin = Math.round(stroke * 2.4);
+  const out = document.createElement('canvas');
+  out.width = w + margin * 2; out.height = h + margin * 2;
+  const ox = out.getContext('2d');
+  // 흰 실루엣
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+  const sx = sil.getContext('2d');
+  sx.drawImage(c0, minX, minY, w, h, 0, 0, w, h);
+  sx.globalCompositeOperation = 'source-in';
+  sx.fillStyle = '#ffffff'; sx.fillRect(0, 0, w, h);
+  // 그림자
+  ox.save();
+  ox.shadowColor = 'rgba(90,72,50,.24)';
+  ox.shadowBlur = Math.max(3, stroke * 1.6);
+  ox.shadowOffsetY = Math.max(1, Math.round(stroke * 0.4));
+  ox.drawImage(sil, margin, margin);
+  ox.restore();
+  // 흰 테두리(실루엣을 둥글게 두름)
+  const ring = 22;
+  for (let i = 0; i < ring; i++) {
+    const a = (i / ring) * Math.PI * 2;
+    ox.drawImage(sil, margin + Math.cos(a) * stroke, margin + Math.sin(a) * stroke);
+  }
+  ox.drawImage(sil, margin, margin);
+  // 실제 아이
+  ox.drawImage(c0, minX, minY, w, h, margin, margin, w, h);
+  // 너무 크면 줄이기(저장·전송 용량)
+  let result = out;
+  const longSide = Math.max(out.width, out.height);
+  if (longSide > STICKER_MAX) {
+    const k = STICKER_MAX / longSide;
+    const r2 = document.createElement('canvas');
+    r2.width = Math.round(out.width * k); r2.height = Math.round(out.height * k);
+    r2.getContext('2d').drawImage(out, 0, 0, r2.width, r2.height);
+    result = r2;
+  }
+  const crop = document.createElement('canvas');
+  crop.width = w; crop.height = h;
+  crop.getContext('2d').drawImage(c0, minX, minY, w, h, 0, 0, w, h);
+  return {
+    sticker: result.toDataURL('image/png'),
+    cutout: crop.toDataURL('image/png'),
+    box: { x: minX, y: minY, w: w, h: h, srcW: c0.width, srcH: c0.height },
+    width: result.width, height: result.height
+  };
+}
+
+async function blobToDataUrl(blob) { return await blobDataUrl(blob); }
+
+async function applyCutout(item) {
+  if (!item || item.type !== 'photo') return item;
+  const t0 = performance.now();
+  let cutSrc = '';
+  let engine = '';
+  try {
+    const blob = await (await fetch(item.full)).blob();
+    const out = await CUT.remove(blob, (d) => {
+      setCutProgress(true, cutProgressText(d), d.tot ? (100 * d.cur / d.tot) * 0.7 : 8);
+    });
+    cutSrc = await blobToDataUrl(out);
+    engine = 'ai';
+  } catch (e) { cutSrc = ''; }
+  if (!cutSrc) {
+    cutSrc = await simpleCutout(item.full).catch(() => '');
+    engine = cutSrc ? 'simple' : '';
+  }
+  if (!cutSrc) { item.cut = 'raw'; item.engine = ''; return item; }
+  setCutProgress(true, '여백을 잘라 스티커로 만드는 중…', 85);
+  const st = await makeSticker(cutSrc).catch(() => null);
+  if (!st || !st.sticker) { item.cut = 'raw'; item.engine = ''; return item; }
+  item.cut = engine === 'simple' ? 'simple' : 'ai';
+  item.engine = engine;
+  item.sticker = st.sticker;
+  item.cutout = st.cutout;
+  item.thumb = st.sticker;
+  item.box = st.box;
+  State.lastCutEngine = engine;
+  State.lastCutAt = new Date().toISOString();
+  stateCutText();
+  setCutProgress(true, engine === 'ai' ? '누끼 완료' : '간단 누끼로 처리했어요', 100);
+  return item;
+}
+
+async function switchCutMode(mode) {
+  setCutUI(mode);
+  State.cutPref = mode === 'raw' ? 'off' : 'on';
+  try { localStorage.setItem(APP.cutKey, State.cutPref); } catch (e) { }
+  markCutPrefUI();
+  if (mode === 'raw') {
+    State.pending.forEach(p => { if (p.type === 'photo') { p.cut = 'raw'; p.thumb = p.thumbOrig; } });
+    renderPickList();
+    return;
+  }
+  for (const p of State.pending) {
+    if (p.type !== 'photo') continue;
+    if (p.sticker) { p.cut = p.engine || 'ai'; p.thumb = p.sticker; continue; }
+    setCutProgress(true, 'AI 누끼 준비 중…', 0);
+    await applyCutout(p);
+  }
+  setCutProgress(false, '', 0);
+  renderPickList();
+}
+
+function stateCutText() {
+  const el = $('#cutState');
+  if (!el) return;
+  if (!State.lastCutAt) { el.textContent = '아직 AI 누끼를 쓰지 않았어요.'; return; }
+  const t = new Date(State.lastCutAt);
+  el.textContent = (State.lastCutEngine === 'simple' ? '간단 누끼로 처리했어요' : 'AI 누끼로 처리했어요') +
+    ' · ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+}
+function markCutPrefUI() {
+  $$('#setCut button').forEach(b => b.classList.toggle('on', (b.dataset.cutset === 'on') === (State.cutPref === 'on')));
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   동영상 → 움짤(GIF)
+   · 선택한 구간의 프레임을 canvas 로 뽑아 순수 JS(GIF89a/LZW)로 인코딩합니다.
+   · 캘린더·상세 화면에서는 <img> 라서 자동으로 반복 재생됩니다.
+   ───────────────────────────────────────────────────────────────── */
+function quantizePalette(frames, maxColors) {
+  const samples = [];
+  const total = frames[0].length / 4;
+  const step = Math.max(1, Math.floor(total / 3000));
+  for (const f of frames) {
+    for (let i = 0; i < f.length; i += 4 * step) {
+      if (f[i + 3] < 100) continue;
+      samples.push([f[i], f[i + 1], f[i + 2]]);
+    }
+  }
+  if (!samples.length) return [[0, 0, 0]];
+  const rangeOf = (box) => {
+    let rmin = 255, rmax = 0, gmin = 255, gmax = 0, bmin = 255, bmax = 0;
+    for (const p of box) {
+      if (p[0] < rmin) rmin = p[0]; if (p[0] > rmax) rmax = p[0];
+      if (p[1] < gmin) gmin = p[1]; if (p[1] > gmax) gmax = p[1];
+      if (p[2] < bmin) bmin = p[2]; if (p[2] > bmax) bmax = p[2];
+    }
+    const r = rmax - rmin, g = gmax - gmin, b = bmax - bmin;
+    const m = Math.max(r, g, b);
+    return { range: m, channel: m === r ? 0 : m === g ? 1 : 2 };
+  };
+  let boxes = [samples];
+  while (boxes.length < maxColors) {
+    let bi = -1, best = -1;
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (b.length < 2) continue;
+      const r = rangeOf(b);
+      if (r.range > best) { best = r.range; bi = i; }
+    }
+    if (bi < 0 || best <= 0) break;
+    const box = boxes[bi];
+    const ch = rangeOf(box).channel;
+    box.sort((p, q) => p[ch] - q[ch]);
+    const mid = box.length >> 1;
+    boxes.splice(bi, 1, box.slice(0, mid), box.slice(mid));
+  }
+  return boxes.filter(b => b.length).map(b => {
+    let r = 0, g = 0, bl = 0;
+    for (const p of b) { r += p[0]; g += p[1]; bl += p[2]; }
+    return [Math.round(r / b.length), Math.round(g / b.length), Math.round(bl / b.length)];
+  });
+}
+
+function lzwEncode(indexed, minCodeSize) {
+  const clear = 1 << minCodeSize, eoi = clear + 1;
+  let size = minCodeSize + 1, next = eoi + 1;
+  let dict = new Map();
+  const out = [];
+  let cur = 0, bits = 0;
+  const emit = (code) => {
+    cur |= code << bits; bits += size;
+    while (bits >= 8) { out.push(cur & 0xff); cur >>>= 8; bits -= 8; }
+  };
+  emit(clear);
+  let prefix = indexed[0];
+  for (let i = 1; i < indexed.length; i++) {
+    const k = indexed[i];
+    const key = (prefix << 8) | k;
+    const got = dict.get(key);
+    if (got !== undefined) { prefix = got; continue; }
+    emit(prefix);
+    if (next < 4096) {
+      dict.set(key, next);
+      next++;
+      // 디코더의 표는 한 칸 늦게 차므로, 다음 코드부터 비트를 늘린다고 알리는 시점도 한 칸 뒤입니다.
+      if (next === (1 << size) + 1 && size < 12) size++;
+    } else {
+      emit(clear);
+      dict = new Map();
+      size = minCodeSize + 1;
+      next = eoi + 1;
+    }
+    prefix = k;
+  }
+  emit(prefix);
+  emit(eoi);
+  if (bits > 0) out.push(cur & 0xff);
+  return out;
+}
+
+function encodeGif(frames, w, h, delayCs) {
+  const colors = quantizePalette(frames, 128);
+  const N = Math.max(2, Math.pow(2, Math.ceil(Math.log2(Math.max(2, colors.length)))));
+  const bits = Math.log2(N);
+  const pal = new Uint8Array(N * 3);
+  colors.forEach((c, i) => { pal[i * 3] = c[0]; pal[i * 3 + 1] = c[1]; pal[i * 3 + 2] = c[2]; });
+  const cache = new Map();
+  const indexOf = (r, g, b) => {
+    const key = (r << 16) | (g << 8) | b;
+    const hit = cache.get(key);
+    if (hit !== undefined) return hit;
+    let best = 0, bd = 1e12;
+    for (let i = 0; i < colors.length; i++) {
+      const c = colors[i];
+      const dr = c[0] - r, dg = c[1] - g, db = c[2] - b;
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bd) { bd = d; best = i; if (!d) break; }
+    }
+    if (cache.size < 300000) cache.set(key, best);
+    return best;
+  };
+  const out = [];
+  const bytes = (arr) => { for (let i = 0; i < arr.length; i++) out.push(arr[i]); };
+  bytes([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+  bytes([w & 255, (w >> 8) & 255, h & 255, (h >> 8) & 255]);
+  out.push(0x80 | (7 << 4) | (bits - 1));
+  out.push(0, 0);
+  bytes(pal);
+  // 반복 재생
+  bytes([0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00]);
+  for (const f of frames) {
+    bytes([0x21, 0xF9, 0x04, 0x04, delayCs & 255, (delayCs >> 8) & 255, 0x00, 0x00]);
+    bytes([0x2C, 0, 0, 0, 0, w & 255, (w >> 8) & 255, h & 255, (h >> 8) & 255, 0x00]);
+    const idx = new Uint8Array(w * h);
+    for (let i = 0, p = 0; i < f.length; i += 4, p++) idx[p] = indexOf(f[i], f[i + 1], f[i + 2]);
+    const data = lzwEncode(idx, bits);
+    out.push(bits);
+    for (let i = 0; i < data.length; i += 255) {
+      const chunk = data.slice(i, i + 255);
+      out.push(chunk.length);
+      bytes(chunk);
+    }
+    out.push(0x00);
+  }
+  out.push(0x3B);
+  return new Uint8Array(out);
+}
+
+function onceEvent(el, name, ms) {
+  return new Promise((resolve, reject) => {
+    const tm = setTimeout(() => { cleanup(); reject(new Error(name + ' 시간 초과')); }, ms || 10000);
+    const ok = () => { cleanup(); resolve(); };
+    const bad = () => { cleanup(); reject(new Error('media error')); };
+    const cleanup = () => {
+      clearTimeout(tm);
+      el.removeEventListener(name, ok);
+      el.removeEventListener('error', bad);
+    };
+    el.addEventListener(name, ok, { once: true });
+    el.addEventListener('error', bad, { once: true });
+  });
+}
+
+async function seekVideo(v, t) {
+  if (Math.abs((v.currentTime || 0) - t) < 0.001) return;
+  const p = onceEvent(v, 'seeked', 6000).catch(() => { });
+  try { v.currentTime = t; } catch (e) { }
+  await p;
+}
+
+async function grabFrame(url, t, maxSide) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  await onceEvent(v, 'loadeddata', 15000);
+  await seekVideo(v, Math.max(0, t));
+  const thumb = drawScaled(v, maxSide || VIDEO_THUMB_MAX, 0.8);
+  try { v.removeAttribute('src'); v.load(); } catch (e) { }
+  return thumb;
+}
+
+async function encodeClipGif(url, start, end, onProgress) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  await onceEvent(v, 'loadeddata', 20000);
+  const dur = Math.max(0.2, end - start);
+  const n = Math.max(2, Math.min(60, Math.round(dur * GIF_FPS)));
+  const vw = v.videoWidth || 480, vh = v.videoHeight || 360;
+  const sc = Math.min(1, GIF_MAX_W / vw);
+  const w = Math.max(2, Math.round(vw * sc)), h = Math.max(2, Math.round(vh * sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    await seekVideo(v, Math.min(end, start + (i + 0.5) * dur / n));
+    ctx.drawImage(v, 0, 0, w, h);
+    frames.push(ctx.getImageData(0, 0, w, h).data);
+    if (onProgress) onProgress((i + 1) / n * 0.55);
+  }
+  try { v.removeAttribute('src'); v.load(); } catch (e) { }
+  const gif = encodeGif(frames, w, h, Math.max(4, Math.round(100 / GIF_FPS)));
+  if (onProgress) onProgress(1);
+  return new Blob([gif], { type: 'image/gif' });
+}
+
+const Clip = { file: null, url: '', dur: 0, start: 0, end: 3, mode: 'gif', previewing: false, thumbOrig: '' };
+
+function clipLen() { return Math.max(0, Clip.end - Clip.start); }
+function updateClipUI() {
+  const d = Math.max(0.1, Clip.dur || 0.1);
+  $('#clipStart').max = d.toFixed(1);
+  $('#clipEnd').max = d.toFixed(1);
+  $('#clipStart').value = Clip.start.toFixed(1);
+  $('#clipEnd').value = Clip.end.toFixed(1);
+  $('#clipStartVal').textContent = Clip.start.toFixed(1) + '초';
+  $('#clipEndVal').textContent = Clip.end.toFixed(1) + '초';
+  const pct = (t) => Math.max(0, Math.min(100, (t / d) * 100));
+  $('#clipFill').style.left = pct(Clip.start) + '%';
+  $('#clipFill').style.width = Math.max(0, pct(Clip.end) - pct(Clip.start)) + '%';
+  $('#clipLen').textContent = clipLen().toFixed(1) + '초 구간 · 최대 ' + CLIP_MAX + '초까지 고를 수 있어요.';
+  $('#clipSave').textContent = Clip.mode === 'gif' ? '움짤 만들기' : '동영상 그대로 담기';
+  $$('#clipMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === Clip.mode));
+}
+
+function clampClip(changed) {
+  if (changed === 'start') {
+    if (Clip.start > Clip.dur - CLIP_MIN) Clip.start = Math.max(0, Clip.dur - CLIP_MIN);
+    if (Clip.end - Clip.start > CLIP_MAX) Clip.end = Clip.start + CLIP_MAX;
+    if (Clip.end - Clip.start < CLIP_MIN) Clip.end = Math.min(Clip.dur, Clip.start + Math.min(CLIP_MIN, Clip.dur));
+  } else {
+    if (Clip.end < CLIP_MIN) Clip.end = Math.min(Clip.dur, CLIP_MIN);
+    if (Clip.end > Clip.dur) Clip.end = Clip.dur;
+    if (Clip.end - Clip.start > CLIP_MAX) Clip.start = Math.max(0, Clip.end - CLIP_MAX);
+    if (Clip.end - Clip.start < CLIP_MIN) Clip.start = Math.max(0, Clip.end - Math.min(CLIP_MIN, Clip.dur));
+  }
+  Clip.start = Math.round(Math.max(0, Clip.start) * 10) / 10;
+  Clip.end = Math.round(Math.min(Clip.dur, Clip.end) * 10) / 10;
+}
+
+async function probeDuration(v, fallback) {
+  if (isFinite(v.duration) && v.duration > 0) return v.duration;
+  // MediaRecorder 로 만든 webm 등은 길이 정보가 없어 Infinity 로 나옵니다. 끝으로 보내 길이를 읽어 봅니다.
+  await new Promise((res) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; v.removeEventListener('durationchange', fin); res(); };
+    v.addEventListener('durationchange', fin);
+    try { v.currentTime = 1e7; } catch (e) { }
+    setTimeout(fin, 3000);
+  });
+  return (isFinite(v.duration) && v.duration > 0) ? v.duration : (fallback || 10);
+}
+
+async function startNextVideo() {
+  if (Clip.file || !State.videoQueue.length) return;
+  if (!$('#editSheet').classList.contains('on')) { State.videoQueue = []; return; }
+  const f = State.videoQueue.shift();
+  if (f.size > MAX_VIDEO_BYTES) {
+    toast('동영상이 너무 커요(' + (f.size / 1048576).toFixed(1) + 'MB). 20MB 이하만 담을 수 있어요.');
+    setTimeout(startNextVideo, 400);
+    return;
+  }
+  const url = URL.createObjectURL(f);
+  const v = $('#clipVideo');
+  v.src = url;
+  try { await onceEvent(v, 'loadedmetadata', 15000); } catch (e) {
+    URL.revokeObjectURL(url);
+    toast('이 동영상 형식은 브라우저에서 읽을 수 없어요.');
+    setTimeout(startNextVideo, 300);
+    return;
+  }
+  const dur = await probeDuration(v, 10);
+  try { v.currentTime = 0; } catch (e) { }
+  Clip.file = f; Clip.url = url;
+  Clip.dur = Math.max(0.6, Math.min(600, dur || 3));
+  Clip.start = 0;
+  Clip.end = Math.min(Clip.dur, 3);
+  if (Clip.end - Clip.start < CLIP_MIN) Clip.end = Math.min(Clip.dur, Clip.start + CLIP_MIN);
+  Clip.mode = 'gif';
+  Clip.previewing = false;
+  Clip.thumbOrig = await grabFrame(url, Math.min(0.2, Clip.dur / 3), VIDEO_THUMB_MAX).catch(() => '');
+  $('#clipSub').textContent = Clip.dur.toFixed(1) + '초 동영상 · 움짤로 만들 구간을 골라 주세요';
+  setGifProgress(false);
+  updateClipUI();
+  // 편집 창은 잠시 숨기고 구간 고르기에 집중합니다(닫으면 다시 돌아옵니다).
+  Clip.fromEditor = $('#editSheet').classList.contains('on');
+  $('#editSheet').classList.remove('on');
+  showSheet('clipSheet');
+}
+
+function closeClip() {
+  const v = $('#clipVideo');
+  try { v.pause(); } catch (e) { }
+  Clip.previewing = false;
+  try { v.removeAttribute('src'); v.load(); } catch (e) { }
+  if (Clip.url) URL.revokeObjectURL(Clip.url);
+  Clip.file = null; Clip.url = '';
+  setGifProgress(false);
+  hideSheet('clipSheet');
+  if (Clip.fromEditor) { $('#editSheet').classList.add('on'); Clip.fromEditor = false; }
+  setTimeout(startNextVideo, 280);
+}
+
+async function saveClip() {
+  if (!Clip.file || !Clip.url) return;
+  const btn = $('#clipSave');
+  btn.disabled = true;
+  try {
+    if (Clip.mode === 'video') {
+      const item = {
+        type: 'video', name: Clip.file.name, blob: Clip.file,
+        thumb: Clip.thumbOrig, thumbOrig: Clip.thumbOrig,
+        mime: Clip.file.type || 'video/mp4', cut: 'raw', engine: ''
+      };
+      State.pending.push(item);
+      renderPickList();
+      closeClip();
+      toast('동영상을 담았어요');
+      return;
+    }
+    setGifProgress(true, '움짤 만드는 중… 0%', 2);
+    const gif = await encodeClipGif(Clip.url, Clip.start, Clip.end, (p) => {
+      setGifProgress(true, '움짤 만드는 중… ' + Math.round(p * 100) + '%', p * 100);
+    });
+    let poster = Clip.thumbOrig;
+    try {
+      const bm = await createImageBitmap(gif);
+      poster = drawScaled(bm, THUMB_MAX, 0.8);
+      if (bm.close) bm.close();
+    } catch (e) { }
+    const item = {
+      type: 'gif', name: Clip.file.name, blob: gif, thumb: poster, thumbOrig: poster,
+      mime: 'image/gif', cut: 'raw', engine: '', start: Clip.start, end: Clip.end
+    };
+    State.pending.push(item);
+    renderPickList();
+    closeClip();
+    toast('움짤을 만들었어요 · ' + (gif.size / 1024).toFixed(0) + 'KB');
+  } catch (e) {
+    setGifProgress(false);
+    toast('움짤을 만들지 못했어요. 구간을 조금 줄여 다시 시도해 주세요.');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function onFilesPicked(fileList) {
@@ -995,21 +1821,38 @@ async function onFilesPicked(fileList) {
   if (!files.length) return;
   const warn = $('#editWarn');
   warn.classList.add('hidden');
-  toast('사진을 준비하는 중…', 1200);
-  for (const f of files.slice(0, 10)) {
+  const photos = [], videos = [];
+  files.slice(0, 10).forEach(f => (isVideoFile(f) ? videos : photos).push(f));
+  const wantCut = State.cutMode !== 'raw';
+  if (photos.length && wantCut) setCutProgress(true, '사진 준비 중…', 0);
+  for (let i = 0; i < photos.length; i++) {
     try {
-      const p = await processFile(f);
+      const p = await processPhoto(photos[i]);
+      if (wantCut) {
+        setCutProgress(true, (photos.length > 1 ? '누끼 ' + (i + 1) + '/' + photos.length + ' · ' : '') + 'AI 누끼 준비 중…', (i / photos.length) * 100);
+        await applyCutout(p);
+      }
       State.pending.push(p);
+      renderPickList();
     } catch (e) {
-      warn.textContent = e.message || '이 파일은 올릴 수 없어요.';
+      warn.textContent = e.message || '이 사진은 올릴 수 없어요.';
       warn.classList.remove('hidden');
     }
   }
-  renderPickList();
+  if (photos.length) {
+    setCutProgress(false, '', 0);
+    if (State.lastCutEngine === 'simple') toast('AI를 못 받아 간단 누끼로 처리했어요. 나중에 다시 시도할 수 있어요.', 3200);
+  }
+  if (videos.length) {
+    State.videoQueue.push(...videos);
+    startNextVideo();
+  }
   const dz = $('#dropZone');
   const has = State.pending.length || (State.editingId && State.records.find(r => r.id === State.editingId));
   dz.classList.toggle('has', !!has);
   dz.innerHTML = '<span class="ico">📷</span>' + (has ? '사진·동영상 더 고르기' : '눌러서 사진이나 동영상 고르기');
+  stateCutText();
+  renderPickList();
 }
 
 async function saveRecord() {
@@ -1021,14 +1864,11 @@ async function saveRecord() {
     const rec = State.records.find(r => r.id === State.editingId);
     if (!rec) return;
     rec.time = time; rec.reason = reason; rec.memo = memo; touch(rec);
-    if (State.pending.length) {
-      const p = State.pending[0];
-      await applyMedia(rec, p);
-    }
+    if (State.pending.length) await applyMedia(rec, State.pending[0]);
   } else {
     if (!State.pending.length) {
       const warn = $('#editWarn');
-      warn.textContent = '사진이나 동영상을 하나 골라 주세요.';
+      warn.textContent = '사진이나 동영상을 하나 골라 주세요. (횟수만 적으려면 하루 화면의 − / + 를 쓰세요)';
       warn.classList.remove('hidden');
       return;
     }
@@ -1038,12 +1878,15 @@ async function saveRecord() {
       const rec = {
         id: uid(), date, time, mediaType: p.type, fileId: '', thumbId: '',
         url: '', thumbUrl: '', isPrimary: !hadPrimary && i === 0,
-        reason, memo, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), deleted: false
+        reason, memo, cut: p.cut || 'raw',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), deleted: false
       };
       await applyMedia(rec, p);
       State.records.push(rec);
     }
   }
+  // 사진 장수와 별개인 '그 날 울음 횟수' 저장
+  setDayCount(date, State.editCount, { sync: false });
   Store.save(); renderAll(); hideSheet('editSheet');
   openDay(date);
   toast('저장했어요');
@@ -1052,11 +1895,16 @@ async function saveRecord() {
 
 async function applyMedia(rec, p) {
   rec.mediaType = p.type;
+  rec.cut = p.cut || 'raw';
   rec.fileId = ''; rec.thumbId = ''; rec.url = ''; rec.thumbUrl = '';
-  const obj = { thumb: p.thumb, mime: p.mime, type: p.type };
-  if (p.type === 'video') obj.full = p.blob; else obj.full = p.full;
+  const obj = {
+    thumb: p.thumb, thumbOrig: p.thumbOrig || p.thumb, mime: p.mime,
+    type: p.type, cut: p.cut || 'raw', sticker: p.sticker || ''
+  };
+  if (p.type === 'video' || p.type === 'gif') obj.full = p.blob || p.full; else obj.full = p.full;
   await Media.put(rec.id, obj);
   mediaCache.set(rec.id, obj);
+  if (gifUrls.has(rec.id)) { URL.revokeObjectURL(gifUrls.get(rec.id)); gifUrls.delete(rec.id); }
   touch(rec);
 }
 
@@ -1078,7 +1926,12 @@ function renderLightbox() {
   const m = mediaOf(rec);
   const box = $('#lbMedia');
   box.innerHTML = '';
-  if (rec.mediaType === 'video') {
+  if (rec.mediaType === 'gif') {
+    const img = document.createElement('img');
+    img.src = gifUrl(rec) || thumbSrc(rec);
+    img.alt = '움짤';
+    box.appendChild(img);
+  } else if (rec.mediaType === 'video') {
     if (m && m.full instanceof Blob) {
       const v = document.createElement('video');
       v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = false;
@@ -1094,6 +1947,7 @@ function renderLightbox() {
       const img = document.createElement('img'); img.src = thumbSrc(rec); box.appendChild(img);
     }
   } else {
+    // 날짜를 눌러 연 상세 화면에서는 배경이 있는 원본 사진을 그대로 보여 줍니다.
     const img = document.createElement('img');
     img.src = fullSrc(rec); img.alt = ''; img.dataset.rec = rec.id;
     box.appendChild(img);
@@ -1103,7 +1957,9 @@ function renderLightbox() {
   const bits = [];
   if (rec.reason) bits.push(rec.reason);
   if (rec.isPrimary) bits.push('⭐ 대표');
+  if (rec.mediaType === 'gif') bits.push('움짤');
   if (rec.mediaType === 'video') bits.push('동영상');
+  if (rec.mediaType === 'photo' && isStickerRecord(rec)) bits.push('원본 사진');
   $('#lbMeta').textContent = bits.join(' · ');
   $('#lbMemo').textContent = rec.memo || '';
   $('#lbPrev').disabled = lbIdx <= 0;
@@ -1129,6 +1985,7 @@ function hideSheet(id) {
   }
 }
 function closeAll() {
+  if ($('#clipSheet').classList.contains('on')) { closeClip(); return; }
   $$('.sheet.on').forEach(s => s.classList.remove('on'));
   $('#scrim').classList.remove('on');
   if (!$('#lightbox').classList.contains('on')) document.body.style.overflow = '';
@@ -1139,15 +1996,17 @@ function openGallery() {
   const list = monthRecords(State.month);
   const y = State.month.getFullYear(), m = State.month.getMonth();
   $('#galTitle').textContent = y + '년 ' + (m + 1) + '월 모아보기';
-  $('#galSub').textContent = list.length ? list.length + '장의 울보' : '아직 사진이 없어요';
+  $('#galSub').textContent = (monthCry(State.month) || list.length)
+    ? '울음 ' + monthCry(State.month) + '회 · 사진 ' + list.filter(r => r.mediaType === 'photo').length + '장 · 움짤·영상 ' + list.filter(isMotion).length + '개'
+    : '아직 사진이 없어요';
   const grid = $('#galGrid');
   grid.innerHTML = '';
   list.forEach(rec => {
     const b = document.createElement('button');
-    const src = thumbSrc(rec);
+    const src = cellSrc(rec);
     b.innerHTML = (src ? '<img src="' + esc(src) + '" alt="" data-rec="' + esc(rec.id) + '" loading="lazy">' : '') +
       '<span class="dd">' + parseDate(rec.date).getDate() + '</span>' +
-      (rec.mediaType === 'video' ? '<span class="play">▶</span>' : '');
+      (isMotion(rec) ? '<span class="play">▶</span>' : '');
     b.addEventListener('click', () => { hideSheet('galSheet'); setTimeout(() => openLightbox(rec.id), 60); });
     grid.appendChild(b);
   });
@@ -1163,6 +2022,10 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 async function canvasImageFor(rec) {
   const m = mediaOf(rec);
+  const local = m && (isStickerRecord(rec) ? (m.sticker || m.thumb) : (m.thumbOrig || m.thumb));
+  if (local && typeof local === 'string') {
+    try { return await loadImageEl(local); } catch (e) { }
+  }
   if (m && m.thumb) {
     try { return await loadImageEl(m.thumb); } catch (e) { }
   }
@@ -1190,10 +2053,11 @@ async function buildPoster() {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(y + '년 ' + (m + 1) + '월', margin, margin + 50);
   const list = monthRecords(State.month);
+  const cryTotal = monthCry(State.month);
   ctx.font = '700 26px ' + getComputedStyle(document.body).fontFamily;
   ctx.fillStyle = '#3182f6';
   ctx.textAlign = 'right';
-  ctx.fillText('울보 ' + list.length + '번', W - margin, margin + 48);
+  ctx.fillText('울보 ' + cryTotal + '회', W - margin, margin + 48);
 
   const week = ['일', '월', '화', '수', '목', '금', '토'];
   ctx.textAlign = 'center'; ctx.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
@@ -1205,53 +2069,67 @@ async function buildPoster() {
 
   const gridTop = margin + titleH + weekH;
   const cache = new Map();
+  const font = getComputedStyle(document.body).fontFamily;
   for (let d = 1; d <= last; d++) {
     const idx = first + d - 1;
     const col = idx % 7, row = Math.floor(idx / 7);
     const x = margin + col * (cell + gap), yy = gridTop + row * (cell + gap);
     const date = y + '-' + pad(m + 1) + '-' + pad(d);
     const pr = primaryOf(date);
-    const recs = recordsFor(date);
+    const cry = dayCount(date);
     ctx.save();
     roundRect(ctx, x, yy, cell, cell, 18); ctx.clip();
-    ctx.fillStyle = pr ? '#f2f4f7' : '#ffffff'; ctx.fillRect(x, yy, cell, cell);
+    ctx.fillStyle = '#fffdf7'; ctx.fillRect(x, yy, cell, cell);
     if (pr) {
       if (!cache.has(pr.id)) cache.set(pr.id, await canvasImageFor(pr));
       const img = cache.get(pr.id);
       if (img) {
         const w0 = img.width, h0 = img.height;
-        const sc = Math.max(cell / w0, cell / h0);
-        const dw = w0 * sc, dh = h0 * sc;
-        ctx.drawImage(img, x + (cell - dw) / 2, yy + (cell - dh) / 2, dw, dh);
+        if (isStickerRecord(pr)) {
+          const boxSide = cell * 0.97;
+          const sc2 = Math.min(boxSide / w0, boxSide / h0);
+          const dw = w0 * sc2, dh = h0 * sc2;
+          ctx.drawImage(img, x + (cell - dw) / 2, yy + (cell - dh) / 2, dw, dh);
+        } else {
+          const sc2 = Math.max(cell / w0, cell / h0);
+          const dw = w0 * sc2, dh = h0 * sc2;
+          ctx.drawImage(img, x + (cell - dw) / 2, yy + (cell - dh) / 2, dw, dh);
+        }
       }
     }
     ctx.restore();
+    // 날짜 숫자 (칸 위에 작게, 아이를 가리지 않게)
     ctx.textAlign = 'left';
-    ctx.font = '800 20px ' + getComputedStyle(document.body).fontFamily;
-    if (pr) {
+    ctx.font = '800 20px ' + font;
+    const numColor = pr ? '#5b6470' : '#b0b8c4';
+    ctx.save();
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,253,247,.92)'; ctx.lineJoin = 'round';
+    ctx.strokeText(String(d), x + 9, yy + 27);
+    ctx.fillStyle = numColor; ctx.fillText(String(d), x + 9, yy + 27);
+    ctx.restore();
+    if (!pr && cry > 0) {
+      ctx.font = '800 34px ' + font; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(120,110,95,.35)';
+      ctx.fillText('😭', x + cell / 2, yy + cell / 2 + 14);
+    }
+    if (cry >= 2) {
+      ctx.textAlign = 'right'; ctx.font = '800 18px ' + font;
+      const t = cry + '번';
+      const tw = ctx.measureText(t).width + 16;
       ctx.fillStyle = 'rgba(255,255,255,.94)';
-      roundRect(ctx, x + 7, yy + 7, 34, 28, 14); ctx.fill();
-      ctx.fillStyle = '#333b47'; ctx.fillText(String(d), x + 15, yy + 28);
-      if (recs.length > 1) {
-        ctx.textAlign = 'right'; ctx.font = '800 18px ' + getComputedStyle(document.body).fontFamily;
-        ctx.fillStyle = 'rgba(25,31,40,.66)';
-        const t = '+' + (recs.length - 1);
-        const tw = ctx.measureText(t).width + 18;
-        roundRect(ctx, x + cell - tw - 7, yy + cell - 33, tw, 26, 13); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.fillText(t, x + cell - 16, yy + cell - 14);
-      }
-      if (pr.mediaType === 'video') {
-        ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(25,31,40,.6)';
-        ctx.beginPath(); ctx.arc(x + 24, yy + cell - 24, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath();
-        ctx.moveTo(x + 21, yy + cell - 30); ctx.lineTo(x + 21, yy + cell - 18); ctx.lineTo(x + 30, yy + cell - 24);
-        ctx.closePath(); ctx.fill();
-      }
-    } else {
-      ctx.strokeStyle = '#eceff4'; ctx.lineWidth = 2;
+      roundRect(ctx, x + cell - tw - 7, yy + cell - 32, tw, 25, 12); ctx.fill();
+      ctx.fillStyle = '#c2410c'; ctx.fillText(t, x + cell - 14, yy + cell - 14);
+    }
+    if (pr && isMotion(pr)) {
+      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(25,31,40,.55)';
+      ctx.beginPath(); ctx.arc(x + 22, yy + cell - 22, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath();
+      ctx.moveTo(x + 19, yy + cell - 28); ctx.lineTo(x + 19, yy + cell - 16); ctx.lineTo(x + 28, yy + cell - 22);
+      ctx.closePath(); ctx.fill();
+    }
+    if (!pr) {
+      ctx.strokeStyle = '#f0e9db'; ctx.lineWidth = 2;
       roundRect(ctx, x + 1, yy + 1, cell - 2, cell - 2, 17); ctx.stroke();
-      ctx.fillStyle = '#b0b8c4';
-      ctx.fillText(String(d), x + 14, yy + 29);
     }
   }
 
@@ -1355,6 +2233,7 @@ function mergeRemote(remote) {
   const map = new Map(State.records.map(r => [r.id, r]));
   remote.forEach(r => {
     if (!r || !r.id) return;
+    if (isDayRow(r)) { mergeDayRow(r); return; }
     const cur = map.get(r.id);
     if (!cur) { map.set(r.id, normalizeRecord(r)); return; }
     const a = String(r.updatedAt || r.createdAt || '');
@@ -1363,22 +2242,59 @@ function mergeRemote(remote) {
   });
   State.records = Array.from(map.values());
 }
+/* 하루 울음 횟수는 기록(사진)과 별개의 행(mediaType=day, id=d-YYYY-MM-DD)으로 보관합니다.
+   구버전 Code.gs 는 mediaType 을 photo 로 바꿔 돌려주지만 id 앞자가 d- 라서 구분됩니다. */
+function isDayRow(r) {
+  return !!r && (r.mediaType === 'day' || /^d-\d{4}-\d{2}-\d{2}$/.test(String(r.id || '')));
+}
+function dayRowDate(r) {
+  const m = String(r && r.id || '').match(/^d-(\d{4}-\d{2}-\d{2})$/);
+  const d = m ? m[1] : String((r && r.date) || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+}
+function mergeDayRow(r) {
+  const date = dayRowDate(r);
+  if (!date) return;
+  const cur = State.days[date];
+  const a = String(r.updatedAt || r.createdAt || '');
+  if (cur && String(cur.updatedAt || '') > a) return;
+  const hasCount = r.cryCount !== undefined && r.cryCount !== null && r.cryCount !== '';
+  if (!hasCount && cur) return;               // 구버전 서버에서 횟수가 빠져 돌아온 경우 기존 값을 지키기
+  const n = hasCount ? Number(r.cryCount) : 0;
+  State.days[date] = {
+    count: Math.max(0, Math.min(99, Math.round(isNaN(n) ? 0 : n))),
+    updatedAt: a || new Date().toISOString(),
+    createdAt: (cur && cur.createdAt) || a || new Date().toISOString()
+  };
+}
+function dayRowsForSync() {
+  return Object.keys(State.days).map(date => {
+    const d = State.days[date];
+    return {
+      id: 'd-' + date, date: date, time: '00:00', mediaType: 'day',
+      fileId: '', thumbId: '', url: '', thumbUrl: '', isPrimary: false,
+      reason: '', memo: '', cryCount: d.count, cut: '',
+      createdAt: d.createdAt || d.updatedAt, updatedAt: d.updatedAt, deleted: false
+    };
+  });
+}
 function normalizeRecord(r) {
   return {
     id: String(r.id), date: String(r.date), time: String(r.time || '00:00'),
-    mediaType: r.mediaType === 'video' ? 'video' : 'photo',
+    mediaType: r.mediaType === 'video' ? 'video' : (r.mediaType === 'gif' ? 'gif' : 'photo'),
     fileId: r.fileId || '', thumbId: r.thumbId || '', url: r.url || '', thumbUrl: r.thumbUrl || '',
-    isPrimary: !!r.isPrimary, reason: r.reason || '', memo: r.memo || '',
+    isPrimary: !!r.isPrimary, reason: r.reason || '', memo: r.memo || '', cut: r.cut || '',
     createdAt: r.createdAt || '', updatedAt: r.updatedAt || r.createdAt || '', deleted: !!r.deleted
   };
 }
 function publicRecords() {
-  return State.records.map(r => ({
+  const recs = State.records.map(r => ({
     id: r.id, date: r.date, time: r.time, mediaType: r.mediaType,
     fileId: r.fileId || '', thumbId: r.thumbId || '', url: r.url || '', thumbUrl: r.thumbUrl || '',
-    isPrimary: !!r.isPrimary, reason: r.reason || '', memo: r.memo || '',
+    isPrimary: !!r.isPrimary, reason: r.reason || '', memo: r.memo || '', cut: r.cut || '',
     createdAt: r.createdAt, updatedAt: r.updatedAt, deleted: !!r.deleted
   }));
+  return recs.concat(dayRowsForSync());
 }
 async function blobDataUrl(v) {
   if (typeof v === 'string') return v;
@@ -1399,7 +2315,7 @@ async function uploadPending() {
       const m = mediaCache.get(rec.id);
       const payload = {
         action: 'upload', id: rec.id, date: rec.date, time: rec.time, kind: rec.mediaType,
-        thumb: m.thumb || ''
+        thumb: m.thumb || m.thumbOrig || ''
       };
       if (rec.mediaType === 'video') payload.video = await blobDataUrl(m.full);
       else payload.image = await blobDataUrl(m.full);
@@ -1467,7 +2383,59 @@ function bindEvents() {
   $('#btnPoster').addEventListener('click', savePoster);
   $('#btnPoster2').addEventListener('click', savePoster);
   $('#btnAdd').addEventListener('click', () => openEditor(todayStr()));
-  $('#btnSettings').addEventListener('click', () => { renderSyncUI(); showSheet('setSheet'); });
+  $('#btnSettings').addEventListener('click', () => { renderSyncUI(); markCutPrefUI(); stateCutText(); showSheet('setSheet'); });
+
+  // 누끼 / 원본 전환 (편집 창·설정)
+  $$('#cutSeg button').forEach(b => b.addEventListener('click', () => switchCutMode(b.dataset.cut)));
+  $$('#setCut button').forEach(b => b.addEventListener('click', () => switchCutMode(b.dataset.cutset === 'on' ? 'ai' : 'raw')));
+
+  // 울음 횟수 − / +
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cry]');
+    if (!b) return;
+    const step = Number(b.dataset.cry) || 0;
+    if (b.closest('#dayCryRow')) {
+      const date = State.selectedDate;
+      const v = setDayCount(date, dayCount(date) + step, { sync: false });
+      $('#dayCryVal').textContent = v;
+      updateDayHead();
+      scheduleSync();
+    } else {
+      State.editCount = Math.max(0, Math.min(99, State.editCount + step));
+      $('#editCryVal').textContent = State.editCount;
+    }
+  });
+
+  // 동영상 구간 선택
+  $('#clipStart').addEventListener('input', () => {
+    Clip.start = parseFloat($('#clipStart').value) || 0;
+    clampClip('start'); updateClipUI();
+    try { $('#clipVideo').currentTime = Clip.start; } catch (e) { }
+  });
+  $('#clipEnd').addEventListener('input', () => {
+    Clip.end = parseFloat($('#clipEnd').value) || 0;
+    clampClip('end'); updateClipUI();
+    try { $('#clipVideo').currentTime = Clip.end; } catch (e) { }
+  });
+  $('#clipPreview').addEventListener('click', () => {
+    const v = $('#clipVideo');
+    if (Clip.previewing) { Clip.previewing = false; v.pause(); $('#clipPreview').textContent = '▶ 선택 구간 미리보기'; return; }
+    Clip.previewing = true;
+    $('#clipPreview').textContent = '■ 미리보기 멈추기';
+    try { v.currentTime = Clip.start; } catch (e) { }
+    v.play().catch(() => { });
+  });
+  $('#clipVideo').addEventListener('timeupdate', () => {
+    const v = $('#clipVideo');
+    if (!Clip.previewing) return;
+    if (v.currentTime >= Clip.end) { try { v.currentTime = Clip.start; } catch (e) { } }
+  });
+  $$('#clipMode button').forEach(b => b.addEventListener('click', () => {
+    Clip.mode = b.dataset.mode === 'video' ? 'video' : 'gif';
+    updateClipUI();
+  }));
+  $('#clipSave').addEventListener('click', (e) => { e.preventDefault(); saveClip(); });
+
   $('#btnConnect').addEventListener('click', async () => {
     const url = $('#sUrl').value.trim();
     if (!url) { toast('웹 앱 주소를 붙여 넣어 주세요'); return; }
@@ -1510,7 +2478,10 @@ function bindEvents() {
   $('#btnSaveRec').addEventListener('click', (e) => { e.preventDefault(); saveRecord(); });
 
   $('#scrim').addEventListener('click', closeAll);
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => hideSheet(b.dataset.close)));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.close === 'clipSheet') closeClip();
+    else hideSheet(b.dataset.close);
+  }));
 
   $('#lbClose').addEventListener('click', closeLightbox);
   $('#lbPrev').addEventListener('click', () => { if (lbIdx > 0) { lbIdx--; renderLightbox(); } });
@@ -1544,6 +2515,10 @@ function shiftMonth(n) {
 async function boot() {
   applyMode();
   Store.load();
+  try {
+    const cp = localStorage.getItem(APP.cutKey);
+    if (cp === 'on' || cp === 'off') State.cutPref = cp;
+  } catch (e) { }
   const hb = backendFromHash();
   if (hb) {
     State.view = hb.mode;
@@ -1562,6 +2537,8 @@ async function boot() {
   }
   applyMode();
   bindEvents();
+  markCutPrefUI();
+  stateCutText();
   renderAll();
   try { await Media.loadAll(); } catch (e) { }
   renderAll();
@@ -1580,16 +2557,63 @@ async function boot() {
 window.__cry = {
   version: APP.version,
   state() {
+    const list = monthRecords(State.month);
     return {
       month: monthKey(State.month), view: State.view, backend: !!State.backend,
-      count: liveRecords().length, monthCount: monthRecords(State.month).length,
+      count: liveRecords().length, monthCount: list.length,
+      monthCry: monthCry(State.month),
+      photos: list.filter(r => r.mediaType === 'photo').length,
+      motions: list.filter(isMotion).length,
+      days: Object.assign({}, State.days),
+      cutPref: State.cutPref, lastCutEngine: State.lastCutEngine,
       sync: State.sync, syncText: State.syncText, selected: State.selectedDate,
-      days: Array.from(new Set(liveRecords().map(r => r.date))).sort(),
+      daysList: Array.from(new Set(liveRecords().map(r => r.date))).sort(),
       reasons: (() => { const c = {}; liveRecords().forEach(r => { if (r.reason) c[r.reason] = (c[r.reason] || 0) + 1; }); return c; })()
     };
   },
-  records() { return publicRecords(); },
+  records() { return publicRecords().filter(r => r.mediaType !== 'day'); },
   mediaIds() { return Array.from(mediaCache.keys()); },
+  days() { return Object.assign({}, State.days); },
+  dayCount,
+  setCount(date, n) { return setDayCount(date, n); },
+  pending() {
+    return State.pending.map(p => ({
+      type: p.type, cut: p.cut, engine: p.engine, name: p.name,
+      thumb: p.thumb, thumbOrig: p.thumbOrig, sticker: !!p.sticker,
+      box: p.box || null, size: (p.blob && p.blob.size) || 0,
+      head: String(p.thumb || '').slice(0, 30)
+    }));
+  },
+  setCutRemover(fn) { __cryTest.remover = fn; CUT.reset(); },
+  clearCutRemover() { delete __cryTest.remover; CUT.reset(); },
+  cutReset() { CUT.reset(); },
+  makeSticker, simpleCutout, encodeGif,
+  async cutPhoto(dataUrl) {
+    const item = { type: 'photo', full: dataUrl, thumb: dataUrl, thumbOrig: dataUrl, cut: 'raw' };
+    const t0 = performance.now();
+    await applyCutout(item);
+    return {
+      cut: item.cut, engine: item.engine, box: item.box || null, ms: Math.round(performance.now() - t0),
+      sticker: item.sticker || '', stickerSize: String(item.sticker || '').length
+    };
+  },
+  async mediaDataUrl(id) {
+    let m = mediaCache.get(id);
+    if (!m) m = await Media.get(id).catch(() => null);
+    if (!m) return '';
+    if (m.full instanceof Blob) return await blobDataUrl(m.full);
+    return m.full || '';
+  },
+  mediaInfo(id) {
+    const m = mediaCache.get(id) || null;
+    if (!m) return null;
+    return {
+      cut: m.cut || '', sticker: !!m.sticker, type: m.type,
+      thumb: String(m.thumb || '').slice(0, 24),
+      thumbOrig: String(m.thumbOrig || '').slice(0, 24),
+      full: typeof m.full === 'string' ? m.full.slice(0, 24) : 'blob'
+    };
+  },
   shiftMonth,
   openDay,
   openLightbox,
@@ -1600,21 +2624,36 @@ window.__cry = {
       const rec = {
         id, date: item.date, time: item.time || '12:00', mediaType: item.mediaType || 'photo',
         fileId: '', thumbId: '', url: '', thumbUrl: item.thumbUrl || '', isPrimary: !!item.isPrimary,
-        reason: item.reason || '', memo: item.memo || '',
+        reason: item.reason || '', memo: item.memo || '', cut: item.cut || '',
         createdAt: item.createdAt || new Date().toISOString(), updatedAt: item.updatedAt || new Date().toISOString(),
         deleted: !!item.deleted
       };
       State.records.push(rec);
-      if (item.data || item.thumb) {
-        const obj = { thumb: item.thumb || item.data, mime: 'image/jpeg', type: rec.mediaType };
-        if (rec.mediaType === 'video' && item.blob) obj.full = item.blob; else obj.full = item.data || item.thumb;
+      if (item.sticker || item.thumb || item.data) {
+        const obj = {
+          thumb: item.sticker || item.thumb || item.data,
+          thumbOrig: item.thumbOrig || item.thumb || item.data,
+          mime: item.mime || (item.mediaType === 'gif' ? 'image/gif' : 'image/jpeg'),
+          type: rec.mediaType, cut: item.cut || '', sticker: item.sticker || ''
+        };
+        if (item.blob) obj.full = item.blob;
+        else if (rec.mediaType === 'video' || rec.mediaType === 'gif') obj.full = item.data || item.sticker || item.thumb;
+        else obj.full = item.data || item.thumb;
         await Media.put(id, obj); mediaCache.set(id, obj);
       }
     }
     Store.save(); renderAll();
   },
+  async seedDays(map) {
+    Object.keys(map || {}).forEach(date => {
+      State.days[date] = { count: Number(map[date]) || 0, updatedAt: new Date().toISOString(), createdAt: new Date().toISOString() };
+    });
+    Store.save(); renderAll();
+  },
   clear() {
-    State.records = []; mediaCache.clear();
+    State.records = []; State.days = {}; mediaCache.clear();
+    gifUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) { } });
+    gifUrls.clear();
     try { localStorage.removeItem(APP.lsKey); } catch (e) { }
     return Media.open().then(db => new Promise(res => {
       const tx = db.transaction(APP.dbStore, 'readwrite'); tx.objectStore(APP.dbStore).clear();

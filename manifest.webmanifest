@@ -1,7 +1,7 @@
 {
   "name": "울보 달력",
   "short_name": "울보달력",
-  "description": "우리 아이가 운 날을 사진과 짧은 동영상으로 하루하루 모으는 달력",
+  "description": "우리 아이가 운 날을 누끼 스티커와 움짤로 하루하루 모으는 울음 달력",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
