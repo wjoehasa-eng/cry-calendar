@@ -1,4 +1,4 @@
-# 😭 울보 달력 (cry-calendar) v1.2.2
+# 😭 울보 달력 (cry-calendar) v1.2.3
 
 아이가 운 날의 **사진·움짤·짧은 동영상**을 달력 한 칸에 꽉 채워 모으는 웹앱(PWA)입니다.
 사진은 기기 안에서 **배경을 지워(누끼) 아이만 남긴 스티커**로 달력에 크게 걸리고,
@@ -8,6 +8,19 @@
 - 앱: `index.html` (모바일·PC 반응형, 홈 화면 설치형 PWA)
 - 백엔드: `Code.gs` (구글 시트 + 드라이브), 데이터 시트: 「[비공개] 울보 달력」
 - 부모님(할아버지·할머니)께는 **열람 전용 링크(`#v=`)** — 추가·수정·삭제 버튼이 보이지 않습니다.
+
+## v1.2.3 에서 달라진 점 (2026-12-09)
+
+"확대한 뒤 옆으로 밀었는데 다음 달로 넘어간다"는 실사용 지적을 **원천 차단**했습니다.
+
+| 항목 | 내용 |
+| --- | --- |
+| **달력 스와이프 월 이동 제거** | 격자의 좌우 스와이프 월 이동(`touchstart`/`touchend` 리스너)을 **완전히 없앴습니다.** 달 이동은 위 `‹` `›` 버튼과 `오늘` 버튼만 씁니다. 확대 후 한 손가락 이동과 겹칠 동작이 아예 없으므로 1배율이든 확대 상태든 **손가락으로 옆으로 밀어도 달이 바뀌지 않습니다.** |
+| **터치를 가로채지 않음** | 격자에 `preventDefault()` 를 부르는 터치 리스너가 없고 `touch-action: pan-x pan-y pinch-zoom`(=`manipulation`)이라 핀치 확대·확대 후 상하좌우 이동을 브라우저가 그대로 처리합니다. |
+| **설정 → 업데이트 확인** | `앱 버전` 아래 **업데이트 확인** 버튼. 누르면 ⑴ `caches.keys()` 로 **이 앱의 캐시만**(`cry-calendar…`) 삭제 ⑵ `reg.update()` 로 `sw.js` 재확인·새 워커 활성화 대기 ⑶ `location.reload()`(해시 `#s=` 포함 주소 그대로). **`localStorage`(기록·`#s=` 시트 연결)와 `IndexedDB`(사진·영상 원본)는 건드리지 않습니다.** 같은 주소(`wjoehasa-eng.github.io`)를 쓰는 다른 앱의 캐시도 지우지 않습니다. 오프라인일 때는 캐시를 지우지 않고 안내만 합니다. |
+
+- 서비스 워커 캐시 `cry-calendar-v1.2.3`. `#s=` 시트 연결, `#v=` 열람 전용, `cut-worker.js`, `noindex`, `manifest.webmanifest`, 스티커 위치·크기 조절, 포스터 저장 모두 그대로입니다.
+- `Code.gs` 변경 없음 — **Apps Script 재배포 불필요.** 저장 형식 변화 없음.
 
 ## v1.2.2 에서 달라진 점 (2026-12-09)
 
@@ -143,7 +156,7 @@ work/cry-calendar/
 ├── Code.gs               구글 시트 + 드라이브 백엔드 (v1.1.0)
 ├── manifest.webmanifest  PWA 매니페스트
 ├── cut-worker.js         AI 누끼 전용 워커(화면이 멈추지 않게)
-├── sw.js                 서비스 워커(앱 껍데기 캐시, v1.2.2)
+├── sw.js                 서비스 워커(앱 껍데기 캐시, v1.2.3)
 ├── icon-192.png / icon-512.png / icon-maskable-512.png / apple-touch-icon.png
 ├── icon-source.png       아이콘 원본(1024px)
 ├── README.md
@@ -161,10 +174,10 @@ work/cry-calendar/
 
 ## 지금 상태 (2026-12-09)
 
-- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`, **v1.2.2**)
+- GitHub Pages 배포: https://wjoehasa-eng.github.io/cry-calendar/ (저장소 `wjoehasa-eng/cry-calendar`, `main`, **v1.2.3**)
 - E2E **320개 전부 통과**(모의 없이 진짜 AI 엔진으로 실제 인물 사진을 누끼내는 검증, 달력 칸 비율·여백·6주짜리 달 레이아웃 검증 포함).
 - 이미 올려 둔 사진은 **하루 화면 → `✂️ 누끼 따기`** 한 번이면 달력 칸만 스티커로 바뀝니다(원본·상세 보기는 그대로).
-- `Code.gs` 는 v1.1.0 그대로입니다 — v1.2.2 도 앱(화면)만 바뀌었으니 **Apps Script 재배포는 필요 없습니다.**
+- `Code.gs` 는 v1.1.0 그대로입니다 — v1.2.3 도 앱(화면)만 바뀌었으니 **Apps Script 재배포는 필요 없습니다.**
   (구버전 스크립트로도 저장은 되지만, `cryCount` 열과 움짤은 v1.1.0 스크립트에서만 시트에 그대로 남습니다.)
 
 ## 저장 구조
