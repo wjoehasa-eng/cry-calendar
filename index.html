@@ -91,10 +91,11 @@
     background:var(--cal-line);
     border-top:1px solid var(--cal-line);
     border-bottom:1px solid var(--cal-line);
-    touch-action:pan-y;
+    /* 좌우 스와이프는 스크립트가 받되, 두 손가락 핀치 확대는 브라우저에 그대로 넘깁니다. */
+    touch-action:pan-y pinch-zoom;
   }
   .cell{
-    position:relative; aspect-ratio:3/4; border-radius:0; overflow:hidden; padding:0;
+    position:relative; aspect-ratio:2/3; border-radius:0; overflow:hidden; padding:0;
     background:var(--cal-bg); border:0; display:block; width:100%;
     transition:transform .08s ease;
   }
@@ -104,7 +105,7 @@
   .cell img{
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:contain; object-position:center bottom;
-    transform:scale(var(--cell-scale, 1.04)); transform-origin:center bottom;
+    transform:translate(var(--cell-x, 0%), var(--cell-y, 0%)) scale(var(--cell-scale, 1.04)); transform-origin:center bottom;
     display:block; filter:drop-shadow(0 1px 2px rgba(60,45,30,.14));
   }
   .cell.raw img, .cell.motion img, body.cal-cover .cell img{
@@ -283,6 +284,23 @@
   .scalerow input[type=range]{flex:1 1 auto; accent-color:var(--blue); height:22px}
   .scalerow b{min-width:34px; text-align:right; font-variant-numeric:tabular-nums; color:var(--blue-dark)}
 
+  /* 스티커 위치 조절 (좌우·상하) */
+  .posrow{
+    display:flex; gap:10px; align-items:stretch; padding:9px 11px;
+    background:#f7f8fa; border-radius:12px; margin:2px 0 8px; font-size:12px;
+  }
+  .posprev{flex:0 0 auto; display:flex; align-items:center; justify-content:center}
+  .posprev .cell{width:52px; border-radius:8px; border:1px solid var(--cal-line); pointer-events:none; transition:none}
+  .posprev .cell:active{transform:none}
+  .posprev .cell .dnum{display:none}
+  .poscol{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px}
+  .posline{display:flex; align-items:center; gap:8px}
+  .posline > span{font-weight:800; color:#4b5563; width:28px; flex:0 0 auto}
+  .posline input[type=range]{flex:1 1 auto; min-width:0; accent-color:var(--blue); height:22px}
+  .posline b{min-width:30px; text-align:right; font-variant-numeric:tabular-nums; color:var(--blue-dark); font-weight:800}
+  .posfoot{display:flex; align-items:center; gap:6px; margin-top:1px}
+  .posfoot .tiny{font-size:11px; color:var(--sub2); flex:1 1 auto; min-width:0}
+
   /* 편집 */
   .field{margin:0 0 14px}
   .field > label{display:block; font-size:12.5px; font-weight:800; color:#4b5563; margin-bottom:7px}
@@ -437,6 +455,7 @@
     }
     .card.cal .monthhead, .card.cal .monthfoot{padding:0 2px}
     .subsec{margin:14px 0 0}
+    .cell{aspect-ratio:3/4}
     .cell .dnum{font-size:12.5px; top:5px; left:6px}
     .cell .cry{font-size:11.5px; height:20px; min-width:20px; padding:0 6px; right:5px; top:5px}
     .cell .play{width:23px; height:23px; left:5px; bottom:5px; font-size:9px}
@@ -549,6 +568,25 @@
       <input id="scaleRange" type="range" min="0.85" max="1.65" step="0.05" value="1.04">
       <b id="scaleVal">1.04×</b>
       <button id="btnScaleReset" type="button" class="minibtn">기본</button>
+    </div>
+    <div id="posRow" class="posrow edit-only hidden">
+      <div class="posprev"><button type="button" class="cell" id="posPrev" tabindex="-1" aria-hidden="true"><img id="posPrevImg" alt=""></button></div>
+      <div class="poscol">
+        <div class="posline">
+          <span>좌우</span>
+          <input id="posX" type="range" min="-30" max="30" step="1" value="0" aria-label="스티커 좌우 위치">
+          <b id="posXVal">0</b>
+        </div>
+        <div class="posline">
+          <span>상하</span>
+          <input id="posY" type="range" min="-30" max="30" step="1" value="0" aria-label="스티커 상하 위치">
+          <b id="posYVal">0</b>
+        </div>
+        <div class="posfoot">
+          <span class="tiny">상하 + 는 아래로 내려요</span>
+          <button id="btnPosReset" type="button" class="minibtn">위치 초기화</button>
+        </div>
+      </div>
     </div>
     <div id="dayCryRow" class="cryrow edit-only">
       <div class="lab"><b>이 날 울음 횟수</b><span>사진 장수와 별개로 적어 주세요</span></div>
@@ -726,7 +764,7 @@
       <h4>기록</h4>
       <div class="kv"><span>이 기기에 저장된 기록</span><b id="sCount">0건</b></div>
       <div class="kv"><span>마지막 동기화</span><b id="sSynced">—</b></div>
-      <div class="kv"><span>앱 버전</span><b id="sVersion">1.2.0</b></div>
+      <div class="kv"><span>앱 버전</span><b id="sVersion">1.2.1</b></div>
     </div>
     <div class="section">
       <p style="margin:0">사진·영상은 내 구글 드라이브의 「[비공개] 울보 달력 미디어」 폴더에만 저장됩니다. 앱은 광고·분석 도구를 쓰지 않고, 기록을 다른 곳으로 보내지 않습니다.</p>
@@ -765,12 +803,12 @@
 <script>
 "use strict";
 /* ────────────────────────────────────────────────────────────────
-   울보 달력 v1.2.0 — 로컬 저장 + 구글 시트/드라이브 동기화
+   울보 달력 v1.2.1 — 로컬 저장 + 구글 시트/드라이브 동기화
    · 기기에 먼저 저장하고, 시트가 연결되면 업로드·병합합니다.
    · 개인정보(이름·생년월일·연락처)는 코드에 넣지 않습니다.
    ──────────────────────────────────────────────────────────────── */
 const APP = {
-  version: '1.2.0',
+  version: '1.2.1',
   lsKey: 'cry-calendar.v1',
   viewerKey: 'cry-calendar.viewer',
   dbName: 'cry-calendar-media',
@@ -783,6 +821,7 @@ const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 const PHOTO_MAX = 1280, THUMB_MAX = 480, VIDEO_THUMB_MAX = 900, STICKER_MAX = 760;
 const GIF_MAX_W = 480, GIF_FPS = 10, CLIP_MAX = 5, CLIP_MIN = 0.5;
 const DEFAULT_SCALE = 1.04;
+const POS_MIN = -30, POS_MAX = 30;   // 스티커 좌우·상하 이동 범위(%)
 
 const State = {
   view: 'edit',            // edit | view
@@ -791,6 +830,7 @@ const State = {
   records: [],             // {id,date,time,mediaType,fileId,thumbId,url,thumbUrl,isPrimary,reason,memo,cut,createdAt,updatedAt,deleted}
   days: {},                // 'YYYY-MM-DD' -> { count, updatedAt }
   scales: {},              // recId -> number (달력 스티커 확대 배율)
+  offsets: {},             // recId -> {x, y} (칸 크기 대비 % — 좌우·상하 위치)
   month: startOfMonth(new Date()),
   selectedDate: todayStr(),
   editingId: null,
@@ -904,6 +944,7 @@ const Store = {
       if (Array.isArray(d.records)) State.records = d.records;
       if (d.days && typeof d.days === 'object') State.days = d.days;
       if (d.scales && typeof d.scales === 'object') State.scales = d.scales;
+      if (d.offsets && typeof d.offsets === 'object') State.offsets = d.offsets;
       if (typeof d.backend === 'string') State.backend = d.backend;
       if (d.syncedAt) State.syncedAt = d.syncedAt;
     } catch (e) { }
@@ -911,7 +952,7 @@ const Store = {
   save() {
     try {
       localStorage.setItem(APP.lsKey, JSON.stringify({
-        v: 3, records: State.records, days: State.days, scales: State.scales,
+        v: 3, records: State.records, days: State.days, scales: State.scales, offsets: State.offsets,
         backend: State.backend, syncedAt: State.syncedAt || ''
       }));
     } catch (e) { toast('기기 저장 공간이 부족해 저장하지 못했어요'); }
@@ -936,6 +977,20 @@ function scaleOf(rec) {
   if (!rec) return DEFAULT_SCALE;
   const v = Number(State.scales[rec.id]);
   return (isFinite(v) && v >= 0.8 && v <= 1.8) ? v : DEFAULT_SCALE;
+}
+/* 스티커 위치 — 칸 너비·높이에 대한 % (음수 = 위/왼쪽, 양수 = 아래/오른쪽) */
+function offsetOf(rec) {
+  if (!rec) return { x: 0, y: 0 };
+  const o = State.offsets[rec.id];
+  const clamp = (v) => Math.max(POS_MIN, Math.min(POS_MAX, Number(v) || 0));
+  return o ? { x: clamp(o.x), y: clamp(o.y) } : { x: 0, y: 0 };
+}
+function applyCellLook(el, rec) {
+  if (!el || !rec) return;
+  const o = offsetOf(rec);
+  el.style.setProperty('--cell-scale', String(scaleOf(rec)));
+  el.style.setProperty('--cell-x', o.x + '%');
+  el.style.setProperty('--cell-y', o.y + '%');
 }
 
 /* ── 날짜별 울음 횟수 ── */
@@ -1125,7 +1180,7 @@ function renderCalendar() {
     btn.className = cls.join(' ');
     btn.dataset.date = date;
     btn.setAttribute('role', 'gridcell');
-    if (pr && isStickerRecord(pr)) btn.style.setProperty('--cell-scale', String(scaleOf(pr)));
+    if (pr && isStickerRecord(pr)) applyCellLook(btn, pr);
     const bits = [(m + 1) + '월 ' + d + '일'];
     if (cry) bits.push('울음 ' + cry + '회');
     if (recs.length) bits.push('사진·영상 ' + recs.length + '건');
@@ -1248,14 +1303,32 @@ function updateDayHead() {
 
 function updateScaleRow(date) {
   const row = $('#scaleRow');
+  const posRow = $('#posRow');
   if (!row) return;
   const pr = date ? primaryOf(date) : null;
   const show = State.view === 'edit' && State.calMode === 'sticker' && !!pr && isStickerRecord(pr);
   row.classList.toggle('hidden', !show);
+  if (posRow) posRow.classList.toggle('hidden', !show);
   if (!show) return;
   const sc = scaleOf(pr);
   $('#scaleRange').value = sc.toFixed(2);
   $('#scaleVal').textContent = sc.toFixed(2) + '×';
+  const o = offsetOf(pr);
+  $('#posX').value = String(o.x);
+  $('#posY').value = String(o.y);
+  $('#posXVal').textContent = (o.x > 0 ? '+' : '') + o.x;
+  $('#posYVal').textContent = (o.y > 0 ? '+' : '') + o.y;
+  updatePosPreview(pr);
+}
+
+/* 하루 창 안의 작은 미리보기 — 달력 칸과 같은 모양으로 바로 보여줍니다. */
+function updatePosPreview(pr, imgSrc) {
+  const box = $('#posPrev');
+  const img = $('#posPrevImg');
+  if (!box || !img) return;
+  const src = imgSrc || (pr ? cellSrc(pr) : '');
+  if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+  if (pr) applyCellLook(box, pr);
 }
 
 function openDay(date, focusId) {
@@ -2667,9 +2740,10 @@ async function buildPoster() {
         const w0 = img.width, h0 = img.height;
         if (!coverMode && (isStickerRecord(pr) || looksLikeSticker(img))) {
           const userScale = scaleOf(pr);
+          const off = offsetOf(pr);
           const sc2 = Math.min(cellW / w0, cellH / h0) * userScale;
           const dw = w0 * sc2, dh = h0 * sc2;
-          ctx.drawImage(img, x + (cellW - dw) / 2, yy + cellH - dh, dw, dh);
+          ctx.drawImage(img, x + (cellW - dw) / 2 + cellW * off.x / 100, yy + cellH - dh + cellH * off.y / 100, dw, dh);
         } else {
           const sc2 = Math.max(cellW / w0, cellH / h0);
           const dw = w0 * sc2, dh = h0 * sc2;
@@ -3035,14 +3109,21 @@ function bindEvents() {
   }, { passive: true });
 
   // 스티커 크기 조절
+  function refreshSelectedCell() {
+    const pr = primaryOf(State.selectedDate);
+    if (!pr) return null;
+    const cell = $('#grid .cell[data-date="' + State.selectedDate + '"]');
+    if (cell) applyCellLook(cell, pr);
+    updatePosPreview(pr);
+    return pr;
+  }
   $('#scaleRange').addEventListener('input', () => {
     const pr = primaryOf(State.selectedDate);
     if (!pr) return;
     const v = Math.max(0.85, Math.min(1.65, parseFloat($('#scaleRange').value) || DEFAULT_SCALE));
     State.scales[pr.id] = v;
     $('#scaleVal').textContent = v.toFixed(2) + '×';
-    const cell = $('#grid .cell[data-date="' + State.selectedDate + '"]');
-    if (cell) cell.style.setProperty('--cell-scale', String(v));
+    refreshSelectedCell();
   });
   $('#scaleRange').addEventListener('change', () => Store.save());
   $('#btnScaleReset').addEventListener('click', () => {
@@ -3051,10 +3132,34 @@ function bindEvents() {
     delete State.scales[pr.id];
     $('#scaleRange').value = DEFAULT_SCALE.toFixed(2);
     $('#scaleVal').textContent = DEFAULT_SCALE.toFixed(2) + '×';
-    const cell = $('#grid .cell[data-date="' + State.selectedDate + '"]');
-    if (cell) cell.style.setProperty('--cell-scale', String(DEFAULT_SCALE));
+    refreshSelectedCell();
     Store.save();
   });
+
+  // 스티커 위치 조절 (좌우·상하)
+  function readPos() {
+    const x = Math.max(POS_MIN, Math.min(POS_MAX, Math.round(parseFloat($('#posX').value) || 0)));
+    const y = Math.max(POS_MIN, Math.min(POS_MAX, Math.round(parseFloat($('#posY').value) || 0)));
+    return { x, y };
+  }
+  function setPos(x, y, save) {
+    const pr = primaryOf(State.selectedDate);
+    if (!pr) return;
+    const nx = Math.max(POS_MIN, Math.min(POS_MAX, Math.round(Number(x) || 0)));
+    const ny = Math.max(POS_MIN, Math.min(POS_MAX, Math.round(Number(y) || 0)));
+    State.offsets[pr.id] = { x: nx, y: ny };
+    $('#posX').value = String(nx);
+    $('#posY').value = String(ny);
+    $('#posXVal').textContent = (nx > 0 ? '+' : '') + nx;
+    $('#posYVal').textContent = (ny > 0 ? '+' : '') + ny;
+    refreshSelectedCell();
+    if (save) Store.save();
+  }
+  $('#posX').addEventListener('input', () => { const p = readPos(); setPos(p.x, p.y, false); });
+  $('#posY').addEventListener('input', () => { const p = readPos(); setPos(p.x, p.y, false); });
+  $('#posX').addEventListener('change', () => Store.save());
+  $('#posY').addEventListener('change', () => Store.save());
+  $('#btnPosReset').addEventListener('click', () => setPos(0, 0, true));
 
   // 편집창 날짜 변경
   $('#fDate').addEventListener('change', () => {
@@ -3248,6 +3353,7 @@ window.__cry = {
       motions: list.filter(isMotion).length,
       days: Object.assign({}, State.days),
       cutPref: State.cutPref, lastCutEngine: State.lastCutEngine,
+      offsets: Object.assign({}, State.offsets), scales: Object.assign({}, State.scales),
       sync: State.sync, syncText: State.syncText, selected: State.selectedDate,
       daysList: Array.from(new Set(liveRecords().map(r => r.date))).sort(),
       reasons: (() => { const c = {}; liveRecords().forEach(r => { if (r.reason) c[r.reason] = (c[r.reason] || 0) + 1; }); return c; })()
@@ -3351,7 +3457,7 @@ window.__cry = {
     Store.save(); renderAll();
   },
   clear() {
-    State.records = []; State.days = {}; State.scales = {}; mediaCache.clear();
+    State.records = []; State.days = {}; State.scales = {}; State.offsets = {}; mediaCache.clear();
     gifUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) { } });
     gifUrls.clear();
     try { localStorage.removeItem(APP.lsKey); } catch (e) { }
