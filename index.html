@@ -91,8 +91,9 @@
     background:var(--cal-line);
     border-top:1px solid var(--cal-line);
     border-bottom:1px solid var(--cal-line);
-    /* 좌우 스와이프는 스크립트가 받되, 두 손가락 핀치 확대는 브라우저에 그대로 넘깁니다. */
-    touch-action:pan-y pinch-zoom;
+    /* 좌우 스와이프는 스크립트가 받고, 핀치 확대와 확대 후 상하·좌우 이동은 브라우저에 그대로 넘깁니다.
+       pan-x 가 빠지면 확대한 뒤 한 손가락으로 옆으로 밀어도 시야가 움직이지 않습니다. */
+    touch-action:pan-x pan-y pinch-zoom;
   }
   .cell{
     position:relative; aspect-ratio:2/3; border-radius:0; overflow:hidden; padding:0;
@@ -764,7 +765,7 @@
       <h4>기록</h4>
       <div class="kv"><span>이 기기에 저장된 기록</span><b id="sCount">0건</b></div>
       <div class="kv"><span>마지막 동기화</span><b id="sSynced">—</b></div>
-      <div class="kv"><span>앱 버전</span><b id="sVersion">1.2.1</b></div>
+      <div class="kv"><span>앱 버전</span><b id="sVersion">1.2.2</b></div>
     </div>
     <div class="section">
       <p style="margin:0">사진·영상은 내 구글 드라이브의 「[비공개] 울보 달력 미디어」 폴더에만 저장됩니다. 앱은 광고·분석 도구를 쓰지 않고, 기록을 다른 곳으로 보내지 않습니다.</p>
@@ -803,12 +804,12 @@
 <script>
 "use strict";
 /* ────────────────────────────────────────────────────────────────
-   울보 달력 v1.2.1 — 로컬 저장 + 구글 시트/드라이브 동기화
+   울보 달력 v1.2.2 — 로컬 저장 + 구글 시트/드라이브 동기화
    · 기기에 먼저 저장하고, 시트가 연결되면 업로드·병합합니다.
    · 개인정보(이름·생년월일·연락처)는 코드에 넣지 않습니다.
    ──────────────────────────────────────────────────────────────── */
 const APP = {
-  version: '1.2.1',
+  version: '1.2.2',
   lsKey: 'cry-calendar.v1',
   viewerKey: 'cry-calendar.viewer',
   dbName: 'cry-calendar-media',
@@ -3092,21 +3093,27 @@ function bindEvents() {
     if (pr) recutRecord(pr.id);
   });
 
-  // 달력 좌우 스와이프 월 이동
-  let gx = 0, gy = 0;
+  // 달력 좌우 스와이프 월 이동 — 화면이 2배로 늘어나 있으면 월을 넘기지 않습니다(그때는 시야 이동).
+  const isZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.05);
+  let gx = 0, gy = 0, gmulti = false;
   $('#grid').addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1) { gx = 0; gy = 0; gmulti = true; return; }  // 두 손가락 = 확대 시작
+    if (gmulti) return;                                                     // 확대가 끝나고 남은 손가락은 무시
     gx = e.touches[0].clientX; gy = e.touches[0].clientY;
   }, { passive: true });
   $('#grid').addEventListener('touchend', (e) => {
-    if (!gx && !gy) return;
+    if (e.touches.length > 0) return;            // 아직 손가락이 남아 있으면 판단하지 않습니다.
+    if (!gx && !gy) { gmulti = false; return; }
     const dx = e.changedTouches[0].clientX - gx;
     const dy = e.changedTouches[0].clientY - gy;
-    gx = 0; gy = 0;
+    const multi = gmulti;
+    gx = 0; gy = 0; gmulti = false;
+    if (multi || isZoomed()) return;             // 확대 중에는 옆으로 밀어도 월이 바뀌지 않습니다.
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       shiftMonth(dx < 0 ? 1 : -1);
     }
   }, { passive: true });
+  $('#grid').addEventListener('touchcancel', () => { gx = 0; gy = 0; gmulti = false; }, { passive: true });
 
   // 스티커 크기 조절
   function refreshSelectedCell() {

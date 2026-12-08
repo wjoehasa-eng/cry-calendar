@@ -1,5 +1,5 @@
 /* 울보 달력 — 서비스 워커 (앱 껍데기만 캐시, 시트 통신은 항상 네트워크) */
-const VERSION = 'cry-calendar-v1.2.1';
+const VERSION = 'cry-calendar-v1.2.2';
 const SHELL = [
   './',
   './index.html',
